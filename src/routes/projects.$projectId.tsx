@@ -1,309 +1,379 @@
-import { useMemo, useState } from "react"
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
-import { CircleEllipsis, Pencil, Plus } from "lucide-react"
+import { useEffect, useMemo, useRef, useState } from "react"
+import NiceModal from "@ebay/nice-modal-react"
+import { createFileRoute, Link } from "@tanstack/react-router"
+import { useLiveQuery } from "dexie-react-hooks"
+import { ChevronLeft, CircleCheckBig, CircleEllipsis, Ellipsis, Pause, Pencil, Plus, Save, StepForward } from "lucide-react"
+import { Trash2 } from "lucide-react"
+import { useForm } from "react-hook-form"
+import { useTranslation } from "react-i18next"
 
-import Activity from "@/components/Activity"
 import DefaultTitleBarContent from "@/components/DefaultTitleBarContent"
+import LoadingPage from "@/components/LoadingPage"
 import { Hashtag, StatusTag, TagList } from "@/components/Tag"
 import { Button } from "@/components/ui/button"
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem,DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { Field, FieldGroup } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { Spinner } from "@/components/ui/spinner"
 import { useToast } from "@/components/ui/toast"
-import { useActivities, useActivityActions } from "@/hooks/useActivities"
-import { useWorkItem, useWorkItemActions, useWorkItems } from "@/hooks/useWorkItems"
+import { createActivity, listActivitiesForWorkItem } from "@/data/repositories/activitiesRepository"
+import { updateWorkItem } from "@/data/repositories/workItemsRepository"
+import { useActivityActions } from "@/hooks/useActivities"
+import useActivityStatus from "@/hooks/useActivityStatus"
+import useBack from "@/hooks/useBack"
+import { useNow } from "@/hooks/useNow"
+import useOnScreen from "@/hooks/useOnScreen"
+import { useWorkItem, useWorkItems } from "@/hooks/useWorkItems"
 import TitleBarLayout from "@/layouts/TitleBarLayout"
-import { formatDuration } from "@/lib/time"
-import { getDirectChildren, getPath } from "@/lib/workItems"
-import type { WorkItemStatus } from "@/types/domain"
+import { DeleteActivityConfirmationModal, EditWorkItemModal, WorkItemNotFoundModal } from "@/lib/modals"
+import { formatRelativeTime } from "@/lib/time"
+import { cn } from "@/lib/utils"
+import { getPath } from "@/lib/workItems"
+import { statusBackgroundColor,statusTextColor, statusTranslationKey } from "@/lib/workItems"
+import type { Activity, WorkItem } from "@/types/domain"
 
 export const Route = createFileRoute("/projects/$projectId")({
   component: RouteComponent,
 })
 
-function titleBarRightIcons() {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="[&_svg]:!size-6 text-primary">
-          <CircleEllipsis />
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent>
-        <DropdownMenuItem>
-          x
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  )
-}
-
 function RouteComponent() {
   const { projectId } = Route.useParams()
-  const navigate = useNavigate()
+  const { loading, item: workItem } = useWorkItem(projectId)
+  const [titleVisible, titleMounted, titleRef] = useOnScreen()
 
-  const item = useWorkItem(projectId)
-  const allItems = useWorkItems()
-  const activityRows = useActivities()
-  const { showToast } = useToast()
+  const back = useBack("/projects")
 
-  const { setWorkItemStatus, updateWorkItem } = useWorkItemActions()
-  const { createActivity } = useActivityActions()
+  const { t } = useTranslation()
+  
+  const openedNotFoundModal = useRef<boolean>(false)
 
-  const [editingMetadata, setEditingMetadata] = useState(false)
+  async function showNotFoundModal() {
+    await NiceModal.show(WorkItemNotFoundModal)
+    back()
+  }
 
-  const [newActivityTitle, setNewActivityTitle] = useState("")
-  const [newActivityTags, setNewActivityTags] = useState("")
-  const [startImmediately, setStartImmediately] = useState(true)
+  useEffect(() => {
+    if (!loading && !workItem && !openedNotFoundModal.current) {
+      openedNotFoundModal.current = true
+      showNotFoundModal()
+    }
+  }, [loading, workItem, openedNotFoundModal])
 
-  const children = useMemo(() => getDirectChildren(allItems, projectId), [allItems, projectId])
-  const relatedActivities = activityRows.filter((row) => row.activity.workItemId === projectId)
+  if (!workItem) {
+    return <LoadingPage />
+  }
 
-  if (!item) {
-    return (
-      <div className="p-3">
-        <Card>
-          <CardHeader>
-            <CardTitle>Project not found</CardTitle>
-          </CardHeader>
-        </Card>
+  return (
+    <TitleBarLayout titleBarContent={
+      <DefaultTitleBarContent title={
+        <span className={`line-clamp-1 transition-opacity duration-200 ${titleVisible || !titleMounted ? "opacity-0" : "opacity-100"}`}>{workItem.title}</span>
+      } leftIcons={
+        <Button variant="ghost" aria-label="Back" className="[&_svg]:!size-6 text-primary" onClick={back}>
+          <ChevronLeft />
+        </Button>
+      } rightIcons={
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" className="[&_svg]:!size-6 text-primary">
+              <CircleEllipsis />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem variant="destructive">
+              <Trash2 />
+              {t("generic.delete")}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      } />
+    }>
+      <div className="p-3 flex flex-col gap-3">
+        <WorkItemHeader workItem={workItem} titleRef={titleRef} />
+        <SubItems workItem={workItem} />
+        <Activities workItem={workItem} />
       </div>
-    )
+    </TitleBarLayout>
+  )
+}
+
+function WorkItemHeader({ workItem, titleRef }: { workItem: WorkItem, titleRef: React.Ref<HTMLElement | null> }) {
+  const items = useWorkItems()
+  const { t } = useTranslation()
+
+  const descriptionLines = useMemo(() => {
+    return workItem.description?.split(/\r?\n/) || []
+  }, [workItem.description])
+
+  async function handleTransitionFromTodo() {
+    await updateWorkItem(workItem.id, { status: "in_progress" })
+    await createActivity({ workItemId: workItem.id, startNow: true })
   }
 
-  const onCreateActivity = async () => {
-    const created = await createActivity({
-      workItemId: item.id,
-      title: newActivityTitle,
-      tags: parseTags(newActivityTags),
-      startNow: startImmediately,
-    })
-
-    setNewActivityTitle("")
-    setNewActivityTags("")
-    showToast(startImmediately ? "Activity started" : "Activity created")
-    navigate({ to: "/activities/$activityId", params: { activityId: created.id } })
+  async function handleMarkAsDone() {
+    await updateWorkItem(workItem.id, { status: "done" })
   }
 
-  return <TitleBarLayout titleBarContent={<DefaultTitleBarContent title={item.title} rightIcons={titleBarRightIcons()} />}>
-    <div className="space-y-4 p-3">
-      <Card>
+  function doesStatusHaveAction() {
+    return workItem.status === "todo" || workItem.status === "in_progress"
+  }
+
+  function cardFooterContent() {
+    switch (workItem.status) {
+    case "todo":
+      return (
+        <div className="flex flex-col gap-2 w-full">
+          <Button variant="default" className="text-green-800 bg-green-200 w-full flex h-12 [&_svg]:size-6!" onClick={handleTransitionFromTodo}>
+            <StepForward />
+            <span>{t("workItem.detailsView.transitionFromTodoButton")}</span>
+          </Button>
+          <p className="text-muted-foreground">
+            {t("generic.thisWill")}
+            <ul className="list-disc list-inside">
+              <li>{t("workItem.detailsView.transitionFromTodoNewState")}</li>
+              <li>{t("workItem.detailsView.transitionFromTodoStartActivity")}</li>
+            </ul>
+          </p>
+        </div>
+      )
+    case "in_progress":
+      return (
+        <Button variant="default" className="flex-1 flex h-12 [&_svg]:size-6!" onClick={handleMarkAsDone}>
+          <CircleCheckBig />
+          <span>{t("workItem.card.markAsDone")}</span>
+        </Button>
+      )
+    case "done":
+      return null
+    default:
+      return null
+    }
+  }
+
+  return (
+    <section className="space-y-3">
+      <Card key={workItem.id}>
         <CardHeader>
-          <CardDescription>{getPath(allItems, item.id)}</CardDescription>
-          <CardTitle>{item.title}</CardTitle>
+          <CardDescription>{getPath(items, workItem.id)}</CardDescription>
+          <CardTitle ref={titleRef as React.RefObject<HTMLDivElement>}>{workItem?.title}</CardTitle>
+          <TagList>
+            {workItem.status && (
+              <StatusTag
+                status={t(statusTranslationKey(workItem.status))}
+                textColor={statusTextColor(workItem.status)}
+                backgroundColor={statusBackgroundColor(workItem.status)}
+              />
+            )}
+            {workItem.tags?.map((tag) => (
+              <Hashtag tag={tag} key={tag} />
+            ))}
+          </TagList>
           <CardAction>
-            <Button variant="secondary" disabled={editingMetadata} onClick={() => setEditingMetadata(true)}><Pencil className={!editingMetadata ? "text-primary" : "text-muted-foreground"} /></Button>
+            <Button variant="secondary" onClick={() => NiceModal.show(EditWorkItemModal, { workItem })}><Pencil className="text-primary" /></Button>
           </CardAction>
         </CardHeader>
-        {editingMetadata ?
-          <ProjectMetadataEditor
-            key={item.id}
-            itemId={item.id}
-            title={item.title}
-            description={item.description}
-            tags={item.tags}
-            updateWorkItem={async (id, patch) => { updateWorkItem(id, patch); setEditingMetadata(false); }}
-            setWorkItemStatus={setWorkItemStatus}
-          />
-          :
-          <CardContent className="space-y-2">
-            <TagList>
-              <StatusTag status={statusLabel(item.status ?? "todo")} textColor={statusTextColor(item.status ?? "todo")} backgroundColor={statusBackgroundColor(item.status ?? "todo")} />
-              {
-                item.tags.map((tag) => (
-                  <Hashtag key={tag} tag={tag} />
-                ))
-              }
-            </TagList>
-            {item.description ?
-              <div className="text-sm">{item.description}</div>
-              :
-              <div className="text-sm italic text-muted-foreground">No description</div>
-            }
+        {workItem.description && (
+          <CardContent>
+            {descriptionLines.map((line, index) => (
+              <p key={index}>{line}</p>
+            ))}
           </CardContent>
-        }
+        )}
+        {doesStatusHaveAction() && (
+          <CardFooter>
+            {cardFooterContent()}
+          </CardFooter>
+        )}
       </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Subprojects</CardTitle>
-          <CardAction>
-            <Button variant="secondary" asChild><Link to="/projects/create" search={{ parentId: item.id }} replace><Plus className="text-primary" /></Link></Button>
-          </CardAction>
-        </CardHeader>
-        <CardContent className="space-y-2">
-          {children.length === 0 && <p className="text-sm text-muted-foreground">No direct children yet.</p>}
-          {children.map((child) => (
-            <div key={child.id} className="flex items-center justify-between rounded-md bg-muted p-2">
-              <div>
-                <div className="font-medium">{child.title}</div>
-                <div className="text-xs text-muted-foreground">{statusLabel(child.status ?? "todo")}</div>
-              </div>
-              <Button asChild size="sm" variant="outline">
-                <Link to="/projects/$projectId" params={{ projectId: child.id }}>Open</Link>
-              </Button>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Create activity</CardTitle>
-          <CardDescription>Optional title, tags, and start instantly option.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          <input
-            className="h-9 w-full rounded-md border border-input bg-background px-3"
-            value={newActivityTitle}
-            placeholder="Optional activity title"
-            onChange={(event) => setNewActivityTitle(event.target.value)}
-          />
-          <input
-            className="h-9 w-full rounded-md border border-input bg-background px-3"
-            value={newActivityTags}
-            placeholder="Activity tags (comma separated)"
-            onChange={(event) => setNewActivityTags(event.target.value)}
-          />
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={startImmediately}
-              onChange={(event) => setStartImmediately(event.target.checked)}
-            />
-            Start instantly
-          </label>
-          <Button className="w-full" onClick={onCreateActivity}>Create activity</Button>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Related activities</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {relatedActivities.length === 0 && <p className="text-sm text-muted-foreground">No activities yet.</p>}
-          {relatedActivities.map(({ activity }) => (
-            <Activity
-              key={activity.id}
-              id={activity.id}
-              title={activity.title || item.title}
-              subtitle={`Tracked ${formatDuration(42000 /* TODO */)}`}
-              tags={activity.tags}
-              state={"running"}
-              onToggleRunning={async () => {
-                if (activity.id == "1") { // TODO
-                  // await stopActivity(activity.id) TODO
-                  showToast("Activity paused")
-                } else {
-                  // await startActivity(activity.id) TODO
-                  showToast("Activity started")
-                }
-              }}
-            />
-          ))}
-        </CardContent>
-      </Card>
-    </div>
-  </TitleBarLayout>
+    </section>
+  )
 }
 
-interface ProjectMetadataEditorProps {
-  itemId: string
-  title: string
-  description: string
-  tags: string[]
-  updateWorkItem: ReturnType<typeof useWorkItemActions>["updateWorkItem"]
-  setWorkItemStatus: ReturnType<typeof useWorkItemActions>["setWorkItemStatus"]
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+function SubItems({ workItem }: { workItem: WorkItem }) {
+  const { t } = useTranslation()
+  /*
+  const subItems = useLiveQuery(async () => {
+    return await listSubItems(workItem.id)
+  }, [workItem.id], null)
+  */
+  const [subItems, setSubItems] = useState<WorkItem[]>([])
+
+  function addSubItem() {
+    setSubItems((prev) => [...prev, { id: Date.now().toString(), title: "New Sub Item", description: "", parentId: null, status: "todo", tags: [], allowActivities: true, createdAt: 0, updatedAt: 0, archived: false } as WorkItem])
+  }
+
+  return (
+    <section className="space-y-3">
+      {subItems?.length == 0 ? (
+        <Button variant="default" className="flex items-center w-full h-12" onClick={addSubItem}>
+          <Plus className="text-white" />
+          <span>{t("workItem.detailsView.addSubItem")}</span>
+        </Button>
+      ) : (<>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-semibold">{t("workItem.detailsView.subItemsLabel")}</h2>
+          <Button variant="default" size="sm" className="flex items-center" onClick={addSubItem}>
+            <Plus className="text-white" />
+            <span>{t("generic.add")}</span>
+          </Button>
+        </div>
+        {subItems === null ? (
+          <div className="flex justify-center items-center w-full">
+            <Spinner />
+          </div>
+        ) : (
+          <div className="flex flex-col gap-2">
+            {subItems.map((subItem) => (
+              <Link key={subItem.id} to="/projects/$projectId" params={{ projectId: subItem.id }}>
+                <Card>
+                  <CardHeader>
+                    <CardTitle>{subItem.title}</CardTitle>
+                  </CardHeader>
+                </Card>
+              </Link>
+            ))}
+          </div>
+        )}
+      </>)}
+    </section>
+  )
 }
 
-function ProjectMetadataEditor({
-  itemId,
-  title,
-  description,
-  tags,
-  updateWorkItem,
-  setWorkItemStatus,
-}: ProjectMetadataEditorProps) {
-  const [draftTitle, setDraftTitle] = useState(title)
-  const [draftDescription, setDraftDescription] = useState(description)
-  const [draftTags, setDraftTags] = useState(tags.join(", "))
+function Activities({ workItem }: { workItem: WorkItem }) {
+  const { t } = useTranslation()
 
-  const onSaveProject = async () => {
-    await updateWorkItem(itemId, {
-      title: draftTitle,
-      description: draftDescription,
-      tags: parseTags(draftTags),
+  const activities = useLiveQuery(async () => {
+    return await listActivitiesForWorkItem(workItem.id)
+  }, [workItem.id], null)
+
+  return (
+    <section className="space-y-3">
+      <h2 className="text-base font-semibold">{t("workItem.detailsView.activitiesLabel")}</h2>
+      <NewActivityCard workItem={workItem} first={activities?.length === 0} />
+      {activities === null ? (
+        <div className="flex justify-center items-center w-full">
+          <Spinner />
+        </div>
+      ) : (
+        activities.map((activity) => (
+          <ActivityCard key={activity.id} activity={activity} />
+        ))
+      )
+      }
+    </section>
+  )
+}
+
+function NewActivityCard({ workItem, first }: { workItem: WorkItem, first: boolean }) {
+  const { t } = useTranslation()
+
+  const newActivityForm = useForm({
+    defaultValues: {
+      title: "",
+      tags: ""
+    },
+  })
+
+  async function handleCreateActivity(startInstantly: boolean) {
+    const { title, tags } = newActivityForm.getValues()
+    newActivityForm.reset()
+    await createActivity({
+      workItemId: workItem.id,
+      title,
+      tags: tags.split(",").map(tag => tag.trim()),
+      startNow: startInstantly
     })
   }
 
   return (
-    <CardContent className="space-y-3">
-      <input
-        className="h-9 w-full rounded-md border border-input bg-background px-3"
-        value={draftTitle}
-        onChange={(event) => setDraftTitle(event.target.value)}
-      />
-      <input
-        className="h-9 w-full rounded-md border border-input bg-background px-3"
-        value={draftDescription}
-        onChange={(event) => setDraftDescription(event.target.value)}
-      />
-      <input
-        className="h-9 w-full rounded-md border border-input bg-background px-3"
-        value={draftTags}
-        onChange={(event) => setDraftTags(event.target.value)}
-      />
-
-      <div className="grid grid-cols-2 gap-2">
-        <Button variant="secondary" onClick={() => setWorkItemStatus(itemId, "todo")}>To do</Button>
-        <Button variant="secondary" onClick={() => setWorkItemStatus(itemId, "in_progress")}>In progress</Button>
-        <Button variant="secondary" onClick={() => setWorkItemStatus(itemId, "done")}>Done</Button>
-      </div>
-
-      <Button className="w-full" onClick={onSaveProject}>Save metadata</Button>
-    </CardContent>
+    <Card>
+      <CardHeader>
+        <CardTitle>{t(first ? "workItem.detailsView.newActivityFirst" : "workItem.detailsView.newActivity")}</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <form>
+          <FieldGroup>
+            <Field>
+              <Input placeholder={t("activity.editor.activityTitleLabel")} {...newActivityForm.register("title")} />
+            </Field>
+            <Field>
+              <Input placeholder={t("activity.editor.tagsLabel")} {...newActivityForm.register("tags")} />
+            </Field>
+          </FieldGroup>
+        </form>
+      </CardContent>
+      <CardFooter className="flex flex-col gap-2">
+        <Button variant="default" className="text-green-800 bg-green-200 w-full flex h-12 [&_svg]:size-6!" onClick={() => handleCreateActivity(true)}>
+          <StepForward />
+          <span>{t("workItem.detailsView.createAndStartActivity")}</span>
+        </Button>
+        <Button variant="secondary" className="text-orange-800 bg-orange-200 w-full flex h-12 [&_svg]:size-6!" onClick={() => handleCreateActivity(false)}>
+          <Save />
+          <span>{t("workItem.detailsView.createPausedActivity")}</span>
+        </Button>
+      </CardFooter>
+    </Card>
   )
 }
 
-function parseTags(input: string): string[] {
-  return [...new Set(input.split(",").map((tag) => tag.trim().toLowerCase()).filter(Boolean))]
-}
+function ActivityCard({ activity }: { activity: Activity }) {
+  const { startActivity, stopActivity } = useActivityActions()
+  const { t } = useTranslation()
+  const { showToast } = useToast()
+  const now = useNow()
+  const activityState = useActivityStatus(activity.id)
 
-function statusLabel(status: WorkItemStatus): string {
-  switch (status) {
-  case "todo":
-    return "To do"
-  case "in_progress":
-    return "In progress"
-  case "done":
-    return "Done"
-  default:
-    return status
-  }
-}
-
-function statusBackgroundColor(status: WorkItemStatus): string {
-  switch (status) {
-  case "todo":
-    return "bg-red-100"
-  case "in_progress":
-    return "bg-yellow-100"
-  case "done":
-    return "bg-green-100"
-  default:
-    return "bg-gray-100"
-  }
-}
-
-function statusTextColor(status: WorkItemStatus): string {
-  switch (status) {
-  case "todo":
-    return "text-red-800"
-  case "in_progress":
-    return "text-yellow-800"
-  case "done":
-    return "text-green-800"
-  default:
-    return "text-gray-800"
-  }
+  return (
+    <Card>
+      <CardHeader className="relative">
+        <Link
+          to="/activities/$activityId"
+          params={{ activityId: activity.id }}
+          className="absolute inset-0 z-0"
+        />
+        <CardTitle>{activity.title.length > 0 ? activity.title : t("workItem.detailsView.untitledActivity")}</CardTitle>
+        <CardDescription>{t("generic.updatedAt", { time: formatRelativeTime(activity.updatedAt, now, t) })}</CardDescription>
+        <CardAction className="z-10">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost"><Ellipsis className="text-primary" /></Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem variant="destructive" onClick={() => { NiceModal.show(DeleteActivityConfirmationModal, { activityId: activity.id }) }}>
+                <Trash2 />
+                {t("generic.delete")}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </CardAction>
+      </CardHeader>
+      <CardFooter className="flex flex-row gap-2 items-stretch">
+        {activity.archived ? (
+          <p className="italic">
+            {t("activity.detailsView.archivedNotice")}
+          </p>
+        ) : (<>
+          <Button variant="default" className={cn(
+            "flex-1 flex h-14 [&_svg]:size-6!",
+            activityState == "not_running" ? "text-green-800 bg-green-200" : "text-black bg-gray-200"
+          )} disabled={activityState === "running"} onClick={async () => {
+            await startActivity(activity.id, now)
+            showToast(t("activity.toast.started"))
+          }}>
+            <StepForward />
+          </Button>
+          <Button variant="secondary" className={cn(
+            "flex-1 flex h-14 [&_svg]:size-6!",
+            activityState == "running" ? "text-orange-800 bg-orange-200" : "text-black bg-gray-200"
+          )} disabled={activityState !== "running"} onClick={async () => {
+            await stopActivity(activity.id, now)
+            showToast(t("activity.toast.stopped"))
+          }}>
+            <Pause />
+          </Button>
+        </>)}
+      </CardFooter>
+    </Card>
+  )
 }

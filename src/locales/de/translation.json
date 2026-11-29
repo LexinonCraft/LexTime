@@ -19,6 +19,7 @@
   "activity.toast.unarchived": "Aktivität wiederhergestellt",
   "activity.toast.updated": "Aktivität aktualisiert",
 
+  "generic.add": null,
   "generic.archive": "Archivieren",
   "generic.cancel": "Abbrechen",
   "generic.cannotBeUndone": "Diese Aktion kann nicht rückgängig gemacht werden.",
@@ -28,11 +29,41 @@
   "generic.justNow": "gerade eben",
   "generic.minutesAgo": "vor {{time}} Minuten",
   "generic.ok": null,
+  "generic.thisWill": null,
   "generic.unarchive": "Wiederherstellen",
   "generic.undo": "Rückgängig",
   "generic.updatedAt": "{{time}} aktualisiert",
 
   "test": "Dies ist ein Test",
 
-  "workItem.card.markAsDone": "Als erledigt markieren"
+  "workItem.card.markAsDone": "Als erledigt markieren",
+
+  "workItem.detailsView.activitiesLabel": null,
+  "workItem.detailsView.addSubItem": null,
+  "workItem.detailsView.createAndStartActivity": null,
+  "workItem.detailsView.createPausedActivity": null,
+  "workItem.detailsView.newActivity": null,
+  "workItem.detailsView.newActivityFirst": null,
+  "workItem.detailsView.noSubItems": null,
+  "workItem.detailsView.subItemsLabel": null,
+  "workItem.detailsView.transitionFromTodoButton": null,
+  "workItem.detailsView.transitionFromTodoNewState": null,
+  "workItem.detailsView.transitionFromTodoStartActivity": null,
+
+  "workItem.editor.modalTitle": null,
+  "workItem.editor.statusDescription": null,
+  "workItem.editor.statusLabel": null,
+  "workItem.editor.statusSelectLabel": null,
+  "workItem.editor.statusSelectNone": null,
+  "workItem.editor.tagsDescription": null,
+  "workItem.editor.tagsLabel": null,
+  "workItem.editor.workItemDescriptionDescription": null,
+  "workItem.editor.workItemDescriptionLabel": null,
+  "workItem.editor.workItemDescriptionPlaceholder": null,
+  "workItem.editor.workItemTitleDescription": null,
+  "workItem.editor.workItemTitleLabel": null,
+
+  "workItem.status.done": null,
+  "workItem.status.in_progress": null,
+  "workItem.status.todo": null
 }

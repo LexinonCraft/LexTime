@@ -14,6 +14,10 @@ export async function listWorkItems(): Promise<WorkItem[]> {
   return db.workItems.orderBy("updatedAt").reverse().toArray()
 }
 
+export async function listSubItems(parentId: string): Promise<WorkItem[]> {
+  return (await db.workItems.where("parentId").equals(parentId).toArray()).sort((a, b) => b.updatedAt - a.updatedAt)
+}
+
 export async function getWorkItemById(id: string): Promise<WorkItem | undefined> {
   return db.workItems.get(id)
 }

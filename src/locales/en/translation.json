@@ -7,7 +7,7 @@
   "activity.editor.activityTitleDescription": "Optional title for the activity.",
   "activity.editor.activityTitleLabel": "Title",
   "activity.editor.modalTitle": "Edit activity",
-  "activity.editor.tagsDescription": "Separate tags with s commas.",
+  "activity.editor.tagsDescription": "Separate tags with commas.",
   "activity.editor.tagsLabel": "Tags",
 
   "activity.modal.deleteQuestion": "Are you sure you want to delete this activity?",
@@ -19,6 +19,7 @@
   "activity.toast.unarchived": "Activity un-archived",
   "activity.toast.updated": "Activity updated",
 
+  "generic.add": "Add",
   "generic.archive": "Archive",
   "generic.cancel": "Cancel",
   "generic.cannotBeUndone": "This action cannot be undone.",
@@ -28,11 +29,41 @@
   "generic.justNow": "just now",
   "generic.minutesAgo": "{{time}}m ago",
   "generic.ok": "Okay",
+  "generic.thisWill": "This will:",
   "generic.unarchive": "Un-archive",
   "generic.undo": "Undo",
   "generic.updatedAt": "updated {{time}}",
 
   "test": "This is a test",
 
-  "workItem.card.markAsDone": "Mark as done"
+  "workItem.card.markAsDone": "Mark as done",
+
+  "workItem.detailsView.activitiesLabel": "Activities",
+  "workItem.detailsView.addSubItem": "Add sub item",
+  "workItem.detailsView.createAndStartActivity": "Create and start activity",
+  "workItem.detailsView.createPausedActivity": "Create activity & start later",
+  "workItem.detailsView.newActivity": "New activity",
+  "workItem.detailsView.newActivityFirst": "Create an activity",
+  "workItem.detailsView.noSubItems": "This work item has no sub work items.",
+  "workItem.detailsView.subItemsLabel": "Sub work items",
+  "workItem.detailsView.transitionFromTodoButton": "Start working",
+  "workItem.detailsView.transitionFromTodoNewState": "Set the state of this work item to \"In progress\"",
+  "workItem.detailsView.transitionFromTodoStartActivity": "Start a new activity for this work item",
+
+  "workItem.editor.modalTitle": "Edit work item",
+  "workItem.editor.statusDescription": "Track the progress of the work item.",
+  "workItem.editor.statusLabel": "Status",
+  "workItem.editor.statusSelectLabel": "Status labels",
+  "workItem.editor.statusSelectNone": "Do not track status",
+  "workItem.editor.tagsDescription": "Separate tags with commas.",
+  "workItem.editor.tagsLabel": "Tags",
+  "workItem.editor.workItemDescriptionDescription": "Optional description of the work item.",
+  "workItem.editor.workItemDescriptionLabel": "Description",
+  "workItem.editor.workItemDescriptionPlaceholder": "The goal of this project is to create a...",
+  "workItem.editor.workItemTitleDescription": "Must be unique in its namespace.",
+  "workItem.editor.workItemTitleLabel": "Title",
+
+  "workItem.status.done": "Done",
+  "workItem.status.in_progress": "In progress",
+  "workItem.status.todo": "To do"
 }

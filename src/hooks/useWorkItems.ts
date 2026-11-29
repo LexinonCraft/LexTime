@@ -18,14 +18,15 @@ export function useRecentlyUpdatedWorkItems(limit = 8): WorkItem[] {
   return useLiveQuery(() => listRecentlyUpdatedWorkItems(limit), [limit]) ?? []
 }
 
-export function useWorkItem(itemId: string | undefined): WorkItem | undefined {
+export function useWorkItem(itemId: string | undefined): { loading: boolean, item: WorkItem | undefined } {
   return useLiveQuery(async () => {
     if (!itemId) {
-      return undefined
+      return { loading: false, item: undefined }
     }
 
-    return getWorkItemById(itemId)
-  }, [itemId])
+    const item = await getWorkItemById(itemId)
+    return { loading: false, item }
+  }, [itemId], { loading: true, item: undefined })
 }
 
 export function useWorkItemActions() {
