@@ -4,11 +4,10 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "npm run watch-routes & vite dev --host",
-    "build": "npm run generate-routes && tsc -b && vite build",
+    "dev": "npm run watch-routes & npx i18next-cli types --watch & vite dev --host",
+    "build": "npm run generate-routes && npx i18next-cli types --ci && tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview --host",
-    "sync:locales": "node scripts/sync-locales.mjs",
     "generate-routes": "tsr generate",
     "watch-routes": "tsr watch"
   },

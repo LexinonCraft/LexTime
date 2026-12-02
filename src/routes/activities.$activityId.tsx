@@ -77,14 +77,14 @@ function RouteComponent() {
   async function handleArchiveActivity() {
     if (activityRow) {
       const { undo } = await archiveActivity(activityRow.activity.id)
-      showToast(t("activity.toast.archived"), { buttonLabel: t("generic.undo"), onButtonClick: () => { undo(); showToast(t("activity.toast.unarchived")) } })
+      showToast(t($ => $.activity.toast.archived), { buttonLabel: t($ => $.generic.undo), onButtonClick: () => { undo(); showToast(t($ => $.activity.toast.unarchived)) } })
     }
   }
 
   async function handleUnarchiveActivity() {
     if (activityRow) {
       const { undo } = await unarchiveActivity(activityRow.activity.id)
-      showToast(t("activity.toast.unarchived"), { buttonLabel: t("generic.undo"), onButtonClick: () => { undo(); showToast(t("activity.toast.archived")) } })
+      showToast(t($ => $.activity.toast.unarchived), { buttonLabel: t($ => $.generic.undo), onButtonClick: () => { undo(); showToast(t($ => $.activity.toast.archived)) } })
     }
   }
 
@@ -106,18 +106,18 @@ function RouteComponent() {
           {!activityRow.activity.archived && (
             <DropdownMenuItem onClick={handleArchiveActivity}>
               <Archive />
-              {t("generic.archive")}
+              {t($ => $.generic.archive)}
             </DropdownMenuItem>
           )}
           {activityRow.activity.archived && (
             <DropdownMenuItem onClick={handleUnarchiveActivity}>
               <Archive />
-              {t("generic.unarchive")}
+              {t($ => $.generic.unarchive)}
             </DropdownMenuItem>
           )}
           <DropdownMenuItem variant="destructive" onClick={() => NiceModal.show(DeleteActivityConfirmationModal, { activityId: activityRow.activity.id })}>
             <Trash2 />
-            {t("generic.delete")}
+            {t($ => $.generic.delete)}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -154,7 +154,7 @@ function ActivityHeader({ activityRow, linkedItem, handleUnarchiveActivity, titl
           <TagList>
             {activityRow.activity.tags.map(tag => <Hashtag key={tag} tag={tag} />)}
           </TagList>
-          {t("generic.updatedAt", { time: formatRelativeTime(activityRow.activity.updatedAt, now, t) })}
+          {t($ => $.generic.updatedAt, { time: formatRelativeTime(activityRow.activity.updatedAt, now, t) })}
         </CardDescription>
         <CardAction>
           <Button variant="secondary" onClick={() => NiceModal.show(EditActivityModal, { activity: activityRow.activity })}><Pencil className="text-primary" /></Button>
@@ -163,7 +163,7 @@ function ActivityHeader({ activityRow, linkedItem, handleUnarchiveActivity, titl
       <CardFooter className="flex flex-row gap-2 items-stretch">
         {activityRow.activity.archived ? (
           <p>
-            <span className="italic">{t("activity.detailsView.archivedNotice")}</span> (<a href="#" className="underline text-primary" onClick={handleUnarchiveActivity}>{t("generic.unarchive")}</a>)
+            <span className="italic">{t($ => $.activity.detailsView.archivedNotice)}</span> (<a href="#" className="underline text-primary" onClick={handleUnarchiveActivity}>{t($ => $.generic.unarchive)}</a>)
           </p>
         ) : (<>
           <Button variant="default" className={cn(
@@ -171,7 +171,7 @@ function ActivityHeader({ activityRow, linkedItem, handleUnarchiveActivity, titl
             activityState == "not_running" ? "text-green-800 bg-green-200" : "text-black bg-gray-200"
           )} disabled={activityState === "running"} onClick={async () => {
             await startActivity(activityRow.activity.id, now)
-            showToast(t("activity.toast.started"))
+            showToast(t($ => $.activity.toast.started))
           }}>
             <StepForward />
           </Button>
@@ -180,7 +180,7 @@ function ActivityHeader({ activityRow, linkedItem, handleUnarchiveActivity, titl
             activityState == "running" ? "text-orange-800 bg-orange-200" : "text-black bg-gray-200"
           )} disabled={activityState !== "running"} onClick={async () => {
             await stopActivity(activityRow.activity.id, now)
-            showToast(t("activity.toast.stopped"))
+            showToast(t($ => $.activity.toast.stopped))
           }}>
             <Pause />
           </Button>
@@ -195,7 +195,7 @@ function LinkedItem({ activityRow, linkedItem }: { activityRow: ActivityWithSess
   const { t } = useTranslation()
 
   return (<>
-    <h2 className="text-base font-semibold -mb-2.5">{t("activity.detailsView.relatedItemLabel")}</h2>
+    <h2 className="text-base font-semibold -mb-2.5">{t($ => $.activity.detailsView.relatedItemLabel)}</h2>
     <Card key={linkedItem.id}>
       <Link to="/projects/$projectId" params={{ projectId: linkedItem.id }} key={linkedItem.id} className="no-underline">
         <CardHeader>
@@ -210,7 +210,7 @@ function LinkedItem({ activityRow, linkedItem }: { activityRow: ActivityWithSess
       <CardFooter className="flex flex-row gap-2 items-stretch h-20">
         <Button variant="default" className="flex-1 flex h-full [&_svg]:size-6!" onClick={() => window.alert("Not implemented yet!")}>
           <CircleCheckBig />
-          <span>{t("workItem.card.markAsDone")}</span>
+          <span>{t($ => $.workItem.card.markAsDone)}</span>
         </Button>
       </CardFooter>
     </Card>
@@ -418,12 +418,12 @@ const EditActivityModal = NiceModal.create(({ activity }: { activity: Activity }
       title: form.getValues("title"),
       tags: form.getValues("tags").split(",").map(tag => tag.trim()),
     })
-    showToast(t("activity.toast.updated"))
+    showToast(t($ => $.activity.toast.updated))
   }
 
   return (
     <ModalView height="medium" show={visible}>
-      <TitleBarLayout titleBarContent={<DefaultTitleBarContent title={t("activity.editor.modalTitle")} leftIcons={<>
+      <TitleBarLayout titleBarContent={<DefaultTitleBarContent title={t($ => $.activity.editor.modalTitle)} leftIcons={<>
         <Button variant="ghost" aria-label="Close" className="[&_svg]:size-6! text-primary" onClick={close}>
           <X />
         </Button>
@@ -436,14 +436,14 @@ const EditActivityModal = NiceModal.create(({ activity }: { activity: Activity }
           <form>
             <FieldGroup>
               <Field>
-                <FieldLabel>{t("activity.editor.activityTitleLabel")}</FieldLabel>
+                <FieldLabel>{t($ => $.activity.editor.activityTitleLabel)}</FieldLabel>
                 <Input placeholder="Doing homework" {...form.register("title")} />
-                <FieldDescription>{t("activity.editor.activityTitleDescription")}</FieldDescription>
+                <FieldDescription>{t($ => $.activity.editor.activityTitleDescription)}</FieldDescription>
               </Field>
               <Field>
-                <FieldLabel>{t("activity.editor.tagsLabel")}</FieldLabel>
+                <FieldLabel>{t($ => $.activity.editor.tagsLabel)}</FieldLabel>
                 <Input {...form.register("tags")} />
-                <FieldDescription>{t("activity.editor.tagsDescription")}</FieldDescription>
+                <FieldDescription>{t($ => $.activity.editor.tagsDescription)}</FieldDescription>
               </Field>
             </FieldGroup>
           </form>
@@ -464,18 +464,18 @@ const DeleteActivityConfirmationModal = NiceModal.create(({ activityId }: { acti
     await router.navigate({ to: "/" })
     await deleteActivity(activityId)
     await close()
-    showToast(t("activity.toast.deleted"))
+    showToast(t($ => $.activity.toast.deleted))
   }
 
   return (
     <ConfirmationModal
-      prompt={t("activity.modal.deleteQuestion")}
-      subtext={t("generic.cannotBeUndone")}
+      prompt={t($ => $.activity.modal.deleteQuestion)}
+      subtext={t($ => $.generic.cannotBeUndone)}
       buttons={[
         {
-          label: t("generic.delete"), variant: "destructive", onClick: handleDelete
+          label: t($ => $.generic.delete), variant: "destructive", onClick: handleDelete
         },
-        { label: t("generic.cancel"), onClick: () => close() }
+        { label: t($ => $.generic.cancel), onClick: () => close() }
       ]}
       show={visible}
     />
@@ -624,9 +624,9 @@ const NotFoundModal = NiceModal.create(({ back }: { back: () => void }) => {
 
   return (
     <ConfirmationModal
-      prompt={t("activity.detailsView.notFound")}
+      prompt={t($ => $.activity.detailsView.notFound)}
       buttons={[
-        { label: t("generic.ok"), onClick: () => { close(); back(); } }
+        { label: t($ => $.generic.ok), onClick: () => { close(); back(); } }
       ]}
       show={visible}
     />
