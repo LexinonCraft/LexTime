@@ -2,6 +2,7 @@ import { useLiveQuery } from "dexie-react-hooks"
 
 import {
   createWorkItem,
+  deleteWorkItem,
   getWorkItemById,
   listRecentlyUpdatedWorkItems,
   listWorkItems,
@@ -34,6 +35,7 @@ export function useWorkItemActions() {
     createWorkItem,
     updateWorkItem,
     setWorkItemStatus,
+    deleteWorkItem,
   }
 }
 

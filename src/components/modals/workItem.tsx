@@ -1,3 +1,4 @@
+import { useMemo } from "react"
 import { useModal } from "@ebay/nice-modal-react"
 import { Check, X } from "lucide-react"
 import { Controller, useForm } from "react-hook-form"
@@ -17,43 +18,56 @@ import { workItemStatuses } from "@/lib/workItems"
 import { statusTranslationKey } from "@/lib/workItems"
 import type { WorkItem, WorkItemStatus } from "@/types/domain"
 
-export function EditWorkItemModal({ workItem }: { workItem: WorkItem }) {
-  const { updateWorkItem } = useWorkItemActions()
-  const { showToast } = useToast()
+type WorkItemFormData = {
+  title: string
+  tags: string[]
+  status: WorkItemStatus | null
+  description: string
+}
+
+function EditWorkItemModalInternal({ workItemFormData, action, handleSave }: { workItemFormData: WorkItemFormData, action: "create" | "edit", handleSave: (_: WorkItemFormData) => void }) {
   const { t } = useTranslation()
 
   const form = useForm({
     defaultValues: {
-      title: workItem.title,
-      tags: workItem.tags.join(", "),
-      status: workItem.status ? (workItem.status as string) : "none",
-      description: workItem.description,
+      title: workItemFormData.title,
+      tags: workItemFormData.tags.join(", "),
+      status: workItemFormData.status ? (workItemFormData.status as string) : "none",
+      description: workItemFormData.description,
     },
   })
 
   const modal = useModal()
   const { visible, close } = simpleModalHandler(modal)
 
-  function handleSave() {
-    close()
+  function handleSaveInternal() {
     const statusKey = form.getValues("status")
-    updateWorkItem(workItem.id, {
+    handleSave({
+      ...workItemFormData,
       title: form.getValues("title"),
       tags: form.getValues("tags").split(",").map(tag => tag.trim()),
       status: statusKey === "none" ? null : statusKey as WorkItemStatus,
       description: form.getValues("description"),
     })
-    showToast(t("workItem.toast.updated"))
+  }
+
+  function modalTitleTranslationKey() {
+    switch (action) {
+    case "create":
+      return "workItem.editor.createModalTitle"
+    case "edit":
+      return "workItem.editor.editModalTitle"
+    }
   }
 
   return (
     <ModalView height="medium" show={visible}>
-      <TitleBarLayout titleBarContent={<DefaultTitleBarContent title={t("workItem.editor.modalTitle")} leftIcons={<>
+      <TitleBarLayout titleBarContent={<DefaultTitleBarContent title={t(modalTitleTranslationKey())} leftIcons={<>
         <Button variant="ghost" aria-label="Close" className="[&_svg]:size-6! text-primary" onClick={close}>
           <X />
         </Button>
       </>} rightIcons={<>
-        <Button variant="ghost" aria-label="Settings" className="[&_svg]:size-6! text-primary" onClick={handleSave}>
+        <Button variant="ghost" aria-label="Settings" className="[&_svg]:size-6! text-primary" onClick={handleSaveInternal}>
           <Check />
         </Button>
       </>} />} >
@@ -107,6 +121,92 @@ export function EditWorkItemModal({ workItem }: { workItem: WorkItem }) {
         </div>
       </TitleBarLayout>
     </ModalView>
+  )
+}
+
+export function CreateWorkItemModal({ parentId }: { parentId?: string }) {
+  const { createWorkItem } = useWorkItemActions()
+  const { showToast } = useToast()
+  const modal = useModal()
+  const { close } = simpleModalHandler(modal)
+  const { t } = useTranslation()
+
+  function handleSave(workItemFormData: WorkItemFormData) {
+    close()
+    createWorkItem({
+      title: workItemFormData.title,
+      tags: workItemFormData.tags,
+      status: workItemFormData.status,
+      description: workItemFormData.description,
+      parentId,
+    })
+    showToast(t("workItem.toast.created"))
+  }
+
+  const initialWorkItemFormData: WorkItemFormData = useMemo(() => ({
+    title: "",
+    tags: [],
+    status: "todo",
+    description: "",
+  }), [])
+
+  return <EditWorkItemModalInternal workItemFormData={initialWorkItemFormData} action="create" handleSave={handleSave} />
+}
+
+export function EditWorkItemModal({ workItem }: { workItem: WorkItem }) {
+  const { updateWorkItem } = useWorkItemActions()
+  const { showToast } = useToast()
+  const modal = useModal()
+  const { close } = simpleModalHandler(modal)
+  const { t } = useTranslation()
+
+  function handleSave(workItemFormData: WorkItemFormData) {
+    close()
+    updateWorkItem(workItem.id, {
+      title: workItemFormData.title,
+      tags: workItemFormData.tags,
+      status: workItemFormData.status,
+      description: workItemFormData.description,
+    })
+    showToast(t("workItem.toast.updated"))
+  }
+
+  const initialWorkItemFormData = useMemo(() => ({
+    title: workItem.title,
+    tags: workItem.tags,
+    status: workItem.status,
+    description: workItem.description,
+  }), [workItem])
+
+  return <EditWorkItemModalInternal workItemFormData={initialWorkItemFormData} action="edit" handleSave={handleSave} />
+}
+
+export function DeleteWorkItemConfirmationModal({ workItemId, handleGoBack }: { workItemId: string, handleGoBack: () => void }) {
+  const { showToast } = useToast()
+  const modal = useModal()
+  const { visible, close } = simpleModalHandler(modal)
+  const { deleteWorkItem } = useWorkItemActions()
+  const { t } = useTranslation()
+
+  async function handleDelete() {
+    await close()
+    handleGoBack()
+    await deleteWorkItem(workItemId)
+    showToast(t("workItem.toast.deleted"))
+  }
+
+  return (
+    <ConfirmationModal
+      prompt={t("workItem.modal.deleteQuestion")}
+      subtext={t("generic.cannotBeUndone")}
+      buttons={[
+        {
+          label: t("generic.delete"), variant: "destructive", onClick: handleDelete
+        },
+        { label: t("generic.cancel"), onClick: close }
+      ]}
+      show={visible}
+    />
   )
 }
 

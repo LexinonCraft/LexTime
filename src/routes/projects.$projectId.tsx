@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef } from "react"
 import NiceModal from "@ebay/nice-modal-react"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { useLiveQuery } from "dexie-react-hooks"
@@ -18,7 +18,7 @@ import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { useToast } from "@/components/ui/toast"
 import { createActivity, listActivitiesForWorkItem } from "@/data/repositories/activitiesRepository"
-import { updateWorkItem } from "@/data/repositories/workItemsRepository"
+import { listSubItems, updateWorkItem } from "@/data/repositories/workItemsRepository"
 import { useActivityActions } from "@/hooks/useActivities"
 import useActivityStatus from "@/hooks/useActivityStatus"
 import useBack from "@/hooks/useBack"
@@ -26,7 +26,7 @@ import { useNow } from "@/hooks/useNow"
 import useOnScreen from "@/hooks/useOnScreen"
 import { useWorkItem, useWorkItems } from "@/hooks/useWorkItems"
 import TitleBarLayout from "@/layouts/TitleBarLayout"
-import { DeleteActivityConfirmationModal, EditWorkItemModal, WorkItemNotFoundModal } from "@/lib/modals"
+import { CreateWorkItemModal, DeleteActivityConfirmationModal, DeleteWorkItemConfirmationModal, EditWorkItemModal, WorkItemNotFoundModal } from "@/lib/modals"
 import { formatRelativeTime } from "@/lib/time"
 import { cn } from "@/lib/utils"
 import { getPath } from "@/lib/workItems"
@@ -80,7 +80,7 @@ function RouteComponent() {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent>
-            <DropdownMenuItem variant="destructive">
+            <DropdownMenuItem variant="destructive" onClick={() => NiceModal.show(DeleteWorkItemConfirmationModal, { workItemId: workItem.id, handleGoBack: back })}>
               <Trash2 />
               {t("generic.delete")}
             </DropdownMenuItem>
@@ -189,18 +189,15 @@ function WorkItemHeader({ workItem, titleRef }: { workItem: WorkItem, titleRef: 
   )
 }
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
+ 
 function SubItems({ workItem }: { workItem: WorkItem }) {
   const { t } = useTranslation()
-  /*
   const subItems = useLiveQuery(async () => {
     return await listSubItems(workItem.id)
   }, [workItem.id], null)
-  */
-  const [subItems, setSubItems] = useState<WorkItem[]>([])
 
   function addSubItem() {
-    setSubItems((prev) => [...prev, { id: Date.now().toString(), title: "New Sub Item", description: "", parentId: null, status: "todo", tags: [], allowActivities: true, createdAt: 0, updatedAt: 0, archived: false } as WorkItem])
+    NiceModal.show(CreateWorkItemModal, { parentId: workItem.id })
   }
 
   return (
