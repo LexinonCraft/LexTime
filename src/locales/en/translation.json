@@ -1,46 +1,46 @@
 {
   "activity": {
     "detailsView": {
-      "archivedNotice": "activity.detailsView.archivedNotice",
-      "notFound": "activity.detailsView.notFound",
-      "relatedItemLabel": "activity.detailsView.relatedItemLabel"
+      "archivedNotice": "This activity has been archived.",
+      "notFound": "Activity not found",
+      "relatedItemLabel": "Related work item"
     },
     "editor": {
-      "activityTitleDescription": "activity.editor.activityTitleDescription",
-      "activityTitleLabel": "activity.editor.activityTitleLabel",
-      "modalTitle": "activity.editor.modalTitle",
-      "tagsDescription": "activity.editor.tagsDescription",
-      "tagsLabel": "activity.editor.tagsLabel"
+      "activityTitleDescription": "Optional title for the activity",
+      "activityTitleLabel": "Title",
+      "modalTitle": "Edit activity",
+      "tagsDescription": "Multiple tags can be separated by commas",
+      "tagsLabel": "Tags"
     },
     "modal": {
-      "deleteQuestion": "activity.modal.deleteQuestion"
+      "deleteQuestion": "Are you sure you want to delete this activity?"
     },
     "toast": {
-      "archived": "activity.toast.archived",
-      "deleted": "activity.toast.deleted",
-      "started": "activity.toast.started",
-      "stopped": "activity.toast.stopped",
-      "unarchived": "activity.toast.unarchived",
-      "updated": "activity.toast.updated"
+      "archived": "Activity archived",
+      "deleted": "Activity deleted",
+      "started": "Activity started",
+      "stopped": "Activity stopped",
+      "unarchived": "Activity unarchived",
+      "updated": "Activity updated"
     }
   },
   "generic": {
-    "archive": "generic.archive",
-    "cancel": "generic.cancel",
-    "cannotBeUndone": "generic.cannotBeUndone",
-    "daysAgo": "generic.daysAgo",
-    "delete": "generic.delete",
-    "hoursAgo": "generic.hoursAgo",
-    "justNow": "generic.justNow",
-    "minutesAgo": "generic.minutesAgo",
-    "ok": "generic.ok",
-    "unarchive": "generic.unarchive",
-    "undo": "generic.undo",
-    "updatedAt": "generic.updatedAt"
+    "archive": "Archive",
+    "cancel": "Cancel",
+    "cannotBeUndone": "This action cannot be undone.",
+    "daysAgo": "{{time}}d ago",
+    "delete": "Delete",
+    "hoursAgo": "{{time}}h ago",
+    "justNow": "just now",
+    "minutesAgo": "{{time}}m ago",
+    "ok": "OK",
+    "unarchive": "Un-archive",
+    "undo": "Undo",
+    "updatedAt": "updated {{time}}"
   },
   "workItem": {
     "card": {
-      "markAsDone": "workItem.card.markAsDone"
+      "markAsDone": "Mark as done"
     }
   }
 }

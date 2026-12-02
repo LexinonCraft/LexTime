@@ -1,50 +1,46 @@
 {
-  "translation": {
-    "generic": {
-      "daysAgo": "",
-      "hoursAgo": "",
-      "justNow": "",
-      "minutesAgo": ""
-    }
-  },
   "activity": {
     "detailsView": {
-      "archivedNotice": "",
-      "notFound": "",
-      "relatedItemLabel": ""
+      "archivedNotice": "Diese Aktivität wurde archiviert.",
+      "notFound": "Aktivität nicht gefunden",
+      "relatedItemLabel": "Verbundenes Work-Item"
     },
     "editor": {
-      "activityTitleDescription": "",
-      "activityTitleLabel": "",
-      "modalTitle": "",
-      "tagsDescription": "",
-      "tagsLabel": ""
+      "activityTitleDescription": "Optionaler Titel für die Aktivität",
+      "activityTitleLabel": "Titel",
+      "modalTitle": "Aktivität bearbeiten",
+      "tagsDescription": "Mehrere Tags können durch Kommas getrennt werden",
+      "tagsLabel": "Tags"
     },
     "modal": {
-      "deleteQuestion": ""
+      "deleteQuestion": "Bist du sicher, dass du diese Aktivität löschen möchtest?"
     },
     "toast": {
-      "archived": "",
-      "deleted": "",
-      "started": "",
-      "stopped": "",
-      "unarchived": "",
-      "updated": ""
+      "archived": "Aktivität archiviert",
+      "deleted": "Aktivität gelöscht",
+      "started": "Aktivität gestartet",
+      "stopped": "Aktivität gestoppt",
+      "unarchived": "Aktivität wiederhergestellt",
+      "updated": "Aktivität aktualisiert"
     }
   },
   "generic": {
-    "archive": "",
-    "cancel": "",
-    "cannotBeUndone": "",
-    "delete": "",
-    "ok": "",
-    "unarchive": "",
-    "undo": "",
-    "updatedAt": ""
+    "archive": "Archivieren",
+    "cancel": "Abbrechen",
+    "cannotBeUndone": "Diese Aktion kann nicht rückgängig gemacht werden.",
+    "daysAgo": "vor {{time}} Tagen",
+    "delete": "Löschen",
+    "hoursAgo": "vor {{time}} Stunden",
+    "justNow": "gerade eben",
+    "minutesAgo": "vor {{time}} Minuten",
+    "ok": "OK",
+    "unarchive": "Wiederherstellen",
+    "undo": "Rückgängig",
+    "updatedAt": "aktualisiert {{time}}"
   },
   "workItem": {
     "card": {
-      "markAsDone": ""
+      "markAsDone": "Als erledigt markieren"
     }
   }
 }
