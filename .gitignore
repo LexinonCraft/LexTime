@@ -26,6 +26,3 @@ dist-ssr
 .tanstack
 dev-dist
 routeTree.gen.ts
-
-i18next.d.ts
-i18next-resources.d.ts
