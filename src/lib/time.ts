@@ -17,18 +17,18 @@ export function formatDuration(ms: number, full: boolean = false): string {
   return `${seconds}s`
 }
 
-export function formatRelativeTime(timestamp: number, now = Date.now(), t: TFunction<"translation">): string {
+export function formatRelativeTime(timestamp: number, now = Date.now(), t: TFunction): string {
   const diffMs = Math.max(0, now - timestamp)
   const diffMin = Math.floor(diffMs / 60000)
 
-  if (diffMin < 1) return t("generic.justNow")
-  if (diffMin < 60) return t("generic.minutesAgo", { time: diffMin })
+  if (diffMin < 1) return t($ => $.generic.justNow)
+  if (diffMin < 60) return t($ => $.generic.minutesAgo, { time: diffMin })
 
   const diffHours = Math.floor(diffMin / 60)
-  if (diffHours < 24) return t("generic.hoursAgo", { time: diffHours })
+  if (diffHours < 24) return t($ => $.generic.hoursAgo, { time: diffHours })
 
   const diffDays = Math.floor(diffHours / 24)
-  return t("generic.daysAgo", { time: diffDays })
+  return t($ => $.generic.daysAgo, { time: diffDays })
 }
 
 export function getLocalDayKey(timestamp: number): string {

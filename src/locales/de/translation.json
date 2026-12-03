@@ -1,69 +1,46 @@
 {
-  "activity.detailsView.archivedNotice": "Diese Aktivität wurde archiviert.",
-  "activity.detailsView.notFound": "Aktivität konnte nicht gefunden werden",
-  "activity.detailsView.relatedItemLabel": "Zugehöriges Work-Item",
-  "activity.detailsView.title": "Aktivität",
-
-  "activity.editor.activityTitleDescription": "Optionaler Titel für die Aktivität.",
-  "activity.editor.activityTitleLabel": "Titel",
-  "activity.editor.modalTitle": "Aktivität bearbeiten",
-  "activity.editor.tagsDescription": "Trenne Tags mit einem Komma.",
-  "activity.editor.tagsLabel": "Tags",
-
-  "activity.modal.deleteQuestion": "Bist du sicher, dass du diese Aktivität löschen möchtest?",
-
-  "activity.toast.archived": "Aktivität archiviert",
-  "activity.toast.deleted": "Aktivität gelöscht",
-  "activity.toast.started": "Aktivität gestartet",
-  "activity.toast.stopped": "Aktivität gestoppt",
-  "activity.toast.unarchived": "Aktivität wiederhergestellt",
-  "activity.toast.updated": "Aktivität aktualisiert",
-
-  "generic.add": null,
-  "generic.archive": "Archivieren",
-  "generic.cancel": "Abbrechen",
-  "generic.cannotBeUndone": "Diese Aktion kann nicht rückgängig gemacht werden.",
-  "generic.daysAgo": "vor {{time}} Tagen",
-  "generic.delete": "Löschen",
-  "generic.hoursAgo": "vor {{time}} Stunden",
-  "generic.justNow": "gerade eben",
-  "generic.minutesAgo": "vor {{time}} Minuten",
-  "generic.ok": null,
-  "generic.thisWill": null,
-  "generic.unarchive": "Wiederherstellen",
-  "generic.undo": "Rückgängig",
-  "generic.updatedAt": "{{time}} aktualisiert",
-
-  "test": "Dies ist ein Test",
-
-  "workItem.card.markAsDone": "Als erledigt markieren",
-
-  "workItem.detailsView.activitiesLabel": null,
-  "workItem.detailsView.addSubItem": null,
-  "workItem.detailsView.createAndStartActivity": null,
-  "workItem.detailsView.createPausedActivity": null,
-  "workItem.detailsView.newActivity": null,
-  "workItem.detailsView.newActivityFirst": null,
-  "workItem.detailsView.noSubItems": null,
-  "workItem.detailsView.subItemsLabel": null,
-  "workItem.detailsView.transitionFromTodoButton": null,
-  "workItem.detailsView.transitionFromTodoNewState": null,
-  "workItem.detailsView.transitionFromTodoStartActivity": null,
-
-  "workItem.editor.modalTitle": null,
-  "workItem.editor.statusDescription": null,
-  "workItem.editor.statusLabel": null,
-  "workItem.editor.statusSelectLabel": null,
-  "workItem.editor.statusSelectNone": null,
-  "workItem.editor.tagsDescription": null,
-  "workItem.editor.tagsLabel": null,
-  "workItem.editor.workItemDescriptionDescription": null,
-  "workItem.editor.workItemDescriptionLabel": null,
-  "workItem.editor.workItemDescriptionPlaceholder": null,
-  "workItem.editor.workItemTitleDescription": null,
-  "workItem.editor.workItemTitleLabel": null,
-
-  "workItem.status.done": null,
-  "workItem.status.in_progress": null,
-  "workItem.status.todo": null
+  "activity": {
+    "detailsView": {
+      "archivedNotice": "Diese Aktivität wurde archiviert.",
+      "notFound": "Aktivität nicht gefunden",
+      "relatedItemLabel": "Verbundenes Work-Item"
+    },
+    "editor": {
+      "activityTitleDescription": "Optionaler Titel für die Aktivität",
+      "activityTitleLabel": "Titel",
+      "modalTitle": "Aktivität bearbeiten",
+      "tagsDescription": "Mehrere Tags können durch Kommas getrennt werden",
+      "tagsLabel": "Tags"
+    },
+    "modal": {
+      "deleteQuestion": "Bist du sicher, dass du diese Aktivität löschen möchtest?"
+    },
+    "toast": {
+      "archived": "Aktivität archiviert",
+      "deleted": "Aktivität gelöscht",
+      "started": "Aktivität gestartet",
+      "stopped": "Aktivität gestoppt",
+      "unarchived": "Aktivität wiederhergestellt",
+      "updated": "Aktivität aktualisiert"
+    }
+  },
+  "generic": {
+    "archive": "Archivieren",
+    "cancel": "Abbrechen",
+    "cannotBeUndone": "Diese Aktion kann nicht rückgängig gemacht werden.",
+    "daysAgo": "vor {{time}} Tagen",
+    "delete": "Löschen",
+    "hoursAgo": "vor {{time}} Stunden",
+    "justNow": "gerade eben",
+    "minutesAgo": "vor {{time}} Minuten",
+    "ok": "OK",
+    "unarchive": "Wiederherstellen",
+    "undo": "Rückgängig",
+    "updatedAt": "aktualisiert {{time}}"
+  },
+  "workItem": {
+    "card": {
+      "markAsDone": "Als erledigt markieren"
+    }
+  }
 }
