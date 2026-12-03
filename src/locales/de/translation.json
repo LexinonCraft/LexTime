@@ -25,6 +25,7 @@
     }
   },
   "generic": {
+    "add": "Hinzufügen",
     "archive": "Archivieren",
     "cancel": "Abbrechen",
     "cannotBeUndone": "Diese Aktion kann nicht rückgängig gemacht werden.",
@@ -34,6 +35,7 @@
     "justNow": "gerade eben",
     "minutesAgo": "vor {{time}} Minuten",
     "ok": "OK",
+    "thisWill": "Dies wird:",
     "unarchive": "Wiederherstellen",
     "undo": "Rückgängig",
     "updatedAt": "aktualisiert {{time}}"
@@ -41,6 +43,48 @@
   "workItem": {
     "card": {
       "markAsDone": "Als erledigt markieren"
+    },
+    "detailsView": {
+      "activitiesLabel": "Aktivitäten",
+      "addSubItem": "Unter-Work-Item hinzufügen",
+      "createAndStartActivity": "Aktivität erstellen & starten",
+      "createPausedActivity": "Aktivität erstellen & später starten",
+      "newActivity": "Neue Aktivität",
+      "newActivityFirst": "Erstelle eine Aktivität",
+      "notFound": "Work-Item nicht gefunden",
+      "subItemsLabel": "Unter-Items",
+      "transitionFromTodoButton": "Mit der Arbeit beginnen",
+      "transitionFromTodoNewState": "Den Status auf \"In Bearbeitung\" setzen",
+      "transitionFromTodoStartActivity": "Eine Aktivität starten",
+      "untitledActivity": "Unbenannte Aktivität"
+    },
+    "editor": {
+      "createModalTitle": "Work-Item erstellen",
+      "editModalTitle": "Work-Item bearbeiten",
+      "statusDescription": "Verfolge optional den Status des Work-Items",
+      "statusLabel": "Status",
+      "statusSelectLabel": "Statustags",
+      "statusSelectNone": "Status nicht verfolgen",
+      "tagsDescription": "Mehrere Tags können durch Kommas getrennt werden",
+      "tagsLabel": "Tags",
+      "workItemDescriptionDescription": "Optionale Beschreibung der Aktivität",
+      "workItemDescriptionLabel": "Beschreibung",
+      "workItemDescriptionPlaceholder": "Lorem ipsum dolor sit amet",
+      "workItemTitleDescription": "Pflichtfeld: Titel des Work-Items",
+      "workItemTitleLabel": "Titel"
+    },
+    "modal": {
+      "deleteQuestion": "Bist du sicher, dass du dieses Work-Item löschen möchtest?"
+    },
+    "status": {
+      "done": "Erledigt",
+      "in_progress": "In Bearbeitung",
+      "todo": "Zu erledigen"
+    },
+    "toast": {
+      "created": "Work-Item erstellt",
+      "deleted": "Work-Item gelöscht",
+      "updated": "Work-Item aktualisiert"
     }
   }
 }
