@@ -16,18 +16,18 @@ export function DeleteActivityConfirmationModal({ activityId }: { activityId: st
     // await router.navigate({ to: "/" })
     await deleteActivity(activityId)
     await close()
-    showToast(t("activity.toast.deleted"))
+    showToast(t($ => $.activity.toast.deleted))
   }
 
   return (
     <ConfirmationModal
-      prompt={t("activity.modal.deleteQuestion")}
-      subtext={t("generic.cannotBeUndone")}
+      prompt={t($ => $.activity.modal.deleteQuestion)}
+      subtext={t($ => $.generic.cannotBeUndone)}
       buttons={[
         {
-          label: t("generic.delete"), variant: "destructive", onClick: handleDelete
+          label: t($ => $.generic.delete), variant: "destructive", onClick: handleDelete
         },
-        { label: t("generic.cancel"), onClick: () => close() }
+        { label: t($ => $.generic.cancel), onClick: () => close() }
       ]}
       show={visible}
     />

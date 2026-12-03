@@ -1,3 +1,5 @@
+import type { TFunction } from "i18next"
+
 import type { WorkItem, WorkItemStatus } from "@/types/domain"
 
 export interface WorkItemTreeNode {
@@ -144,14 +146,14 @@ function countDescendants(byParent: Map<string | null, WorkItem[]>, parentId: st
   return children.reduce((count, child) => count + 1 + countDescendants(byParent, child.id), 0)
 }
 
-export function statusTranslationKey(status: WorkItemStatus): string {
+export function statusTranslation(status: WorkItemStatus, t: TFunction): string {
   switch (status) {
   case "todo":
-    return "workItem.status.todo"
+    return t($ => $.workItem.status.todo)
   case "in_progress":
-    return "workItem.status.in_progress"
+    return t($ => $.workItem.status.in_progress)
   case "done":
-    return "workItem.status.done"
+    return t($ => $.workItem.status.done)
   }
 }
 

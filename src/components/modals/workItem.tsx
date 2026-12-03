@@ -15,7 +15,7 @@ import { useToast } from "@/components/ui/toast"
 import { useWorkItemActions } from "@/hooks/useWorkItems"
 import TitleBarLayout from "@/layouts/TitleBarLayout"
 import { workItemStatuses } from "@/lib/workItems"
-import { statusTranslationKey } from "@/lib/workItems"
+import { statusTranslation } from "@/lib/workItems"
 import type { WorkItem, WorkItemStatus } from "@/types/domain"
 
 type WorkItemFormData = {
@@ -51,18 +51,18 @@ function EditWorkItemModalInternal({ workItemFormData, action, handleSave }: { w
     })
   }
 
-  function modalTitleTranslationKey() {
+  function modalTitleTranslation() {
     switch (action) {
     case "create":
-      return "workItem.editor.createModalTitle"
+      return t($ => $.workItem.editor.createModalTitle)
     case "edit":
-      return "workItem.editor.editModalTitle"
+      return t($ => $.workItem.editor.editModalTitle)
     }
   }
 
   return (
     <ModalView height="medium" show={visible}>
-      <TitleBarLayout titleBarContent={<DefaultTitleBarContent title={t(modalTitleTranslationKey())} leftIcons={<>
+      <TitleBarLayout titleBarContent={<DefaultTitleBarContent title={modalTitleTranslation()} leftIcons={<>
         <Button variant="ghost" aria-label="Close" className="[&_svg]:size-6! text-primary" onClick={close}>
           <X />
         </Button>
@@ -75,21 +75,21 @@ function EditWorkItemModalInternal({ workItemFormData, action, handleSave }: { w
           <form>
             <FieldGroup>
               <Field>
-                <FieldLabel>{t("workItem.editor.workItemTitleLabel")}</FieldLabel>
+                <FieldLabel>{t($ => $.workItem.editor.workItemTitleLabel)}</FieldLabel>
                 <Input placeholder="Doing homework" {...form.register("title")} />
-                <FieldDescription>{t("workItem.editor.workItemTitleDescription")}</FieldDescription>
+                <FieldDescription>{t($ => $.workItem.editor.workItemTitleDescription)}</FieldDescription>
               </Field>
               <Field>
-                <FieldLabel>{t("workItem.editor.tagsLabel")}</FieldLabel>
+                <FieldLabel>{t($ => $.workItem.editor.tagsLabel)}</FieldLabel>
                 <Input {...form.register("tags")} />
-                <FieldDescription>{t("workItem.editor.tagsDescription")}</FieldDescription>
+                <FieldDescription>{t($ => $.workItem.editor.tagsDescription)}</FieldDescription>
               </Field>
               <Controller
                 control={form.control}
                 name="status"
                 render={({ field }) => (
                   <Field>
-                    <FieldLabel>{t("workItem.editor.statusLabel")}</FieldLabel>
+                    <FieldLabel>{t($ => $.workItem.editor.statusLabel)}</FieldLabel>
                     <Select name={field.name} value={field.value as WorkItemStatus} onValueChange={field.onChange}>
                       <SelectTrigger className="w-full">
                         <SelectValue />
@@ -97,24 +97,24 @@ function EditWorkItemModalInternal({ workItemFormData, action, handleSave }: { w
                       <SelectContent className="z-100">
                         <SelectGroup>
                           <SelectLabel>
-                            {t("workItem.editor.statusSelectLabel")}
+                            {t($ => $.workItem.editor.statusSelectLabel)}
                           </SelectLabel>
                           {[...workItemStatuses, null].map((status) => (
                             <SelectItem value={status ?? "none"} key={status ?? "none"}>
-                              {t(status ? statusTranslationKey(status) : "workItem.editor.statusSelectNone")}
+                              {status ? statusTranslation(status, t) : t($ => $.workItem.editor.statusSelectNone)}
                             </SelectItem>
                           ))} 
                         </SelectGroup>
                       </SelectContent>
                     </Select>
-                    <FieldDescription>{t("workItem.editor.statusDescription")}</FieldDescription>
+                    <FieldDescription>{t($ => $.workItem.editor.statusDescription)}</FieldDescription>
                   </Field>
                 )}
               />
               <Field>
-                <FieldLabel>{t("workItem.editor.workItemDescriptionLabel")}</FieldLabel>
-                <Textarea placeholder={t("workItem.editor.workItemDescriptionPlaceholder")} {...form.register("description")} />
-                <FieldDescription>{t("workItem.editor.workItemDescriptionDescription")}</FieldDescription>
+                <FieldLabel>{t($ => $.workItem.editor.workItemDescriptionLabel)}</FieldLabel>
+                <Textarea placeholder={t($ => $.workItem.editor.workItemDescriptionPlaceholder)} {...form.register("description")} />
+                <FieldDescription>{t($ => $.workItem.editor.workItemDescriptionDescription)}</FieldDescription>
               </Field>
             </FieldGroup>
           </form>
@@ -140,7 +140,7 @@ export function CreateWorkItemModal({ parentId }: { parentId?: string }) {
       description: workItemFormData.description,
       parentId,
     })
-    showToast(t("workItem.toast.created"))
+    showToast(t($ => $.workItem.toast.created))
   }
 
   const initialWorkItemFormData: WorkItemFormData = useMemo(() => ({
@@ -168,7 +168,7 @@ export function EditWorkItemModal({ workItem }: { workItem: WorkItem }) {
       status: workItemFormData.status,
       description: workItemFormData.description,
     })
-    showToast(t("workItem.toast.updated"))
+    showToast(t($ => $.workItem.toast.updated))
   }
 
   const initialWorkItemFormData = useMemo(() => ({
@@ -192,18 +192,18 @@ export function DeleteWorkItemConfirmationModal({ workItemId, handleGoBack }: { 
     await close()
     handleGoBack()
     await deleteWorkItem(workItemId)
-    showToast(t("workItem.toast.deleted"))
+    showToast(t($ => $.workItem.toast.deleted))
   }
 
   return (
     <ConfirmationModal
-      prompt={t("workItem.modal.deleteQuestion")}
-      subtext={t("generic.cannotBeUndone")}
+      prompt={t($ => $.workItem.modal.deleteQuestion)}
+      subtext={t($ => $.generic.cannotBeUndone)}
       buttons={[
         {
-          label: t("generic.delete"), variant: "destructive", onClick: handleDelete
+          label: t($ => $.generic.delete), variant: "destructive", onClick: handleDelete
         },
-        { label: t("generic.cancel"), onClick: close }
+        { label: t($ => $.generic.cancel), onClick: close }
       ]}
       show={visible}
     />
@@ -217,9 +217,9 @@ export function WorkItemNotFoundModal() {
 
   return (
     <ConfirmationModal
-      prompt={t("workItem.detailsView.notFound")}
+      prompt={t($ => $.workItem.detailsView.notFound)}
       buttons={[
-        { label: t("generic.ok"), onClick: () => { modal.resolve(); close(); } }
+        { label: t($ => $.generic.ok), onClick: () => { modal.resolve(); close(); } }
       ]}
       show={visible}
     />

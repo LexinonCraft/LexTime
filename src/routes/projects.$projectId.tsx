@@ -29,8 +29,8 @@ import TitleBarLayout from "@/layouts/TitleBarLayout"
 import { CreateWorkItemModal, DeleteActivityConfirmationModal, DeleteWorkItemConfirmationModal, EditWorkItemModal, WorkItemNotFoundModal } from "@/lib/modals"
 import { formatRelativeTime } from "@/lib/time"
 import { cn } from "@/lib/utils"
-import { getPath } from "@/lib/workItems"
-import { statusBackgroundColor,statusTextColor, statusTranslationKey } from "@/lib/workItems"
+import { getPath, statusTranslation } from "@/lib/workItems"
+import { statusBackgroundColor,statusTextColor } from "@/lib/workItems"
 import type { Activity, WorkItem } from "@/types/domain"
 
 export const Route = createFileRoute("/projects/$projectId")({
@@ -82,7 +82,7 @@ function RouteComponent() {
           <DropdownMenuContent>
             <DropdownMenuItem variant="destructive" onClick={() => NiceModal.show(DeleteWorkItemConfirmationModal, { workItemId: workItem.id, handleGoBack: back })}>
               <Trash2 />
-              {t("generic.delete")}
+              {t($ => $.generic.delete)}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -125,13 +125,13 @@ function WorkItemHeader({ workItem, titleRef }: { workItem: WorkItem, titleRef: 
         <div className="flex flex-col gap-2 w-full">
           <Button variant="default" className="text-green-800 bg-green-200 w-full flex h-12 [&_svg]:size-6!" onClick={handleTransitionFromTodo}>
             <StepForward />
-            <span>{t("workItem.detailsView.transitionFromTodoButton")}</span>
+            <span>{t($ => $.workItem.detailsView.transitionFromTodoButton)}</span>
           </Button>
           <p className="text-muted-foreground">
-            {t("generic.thisWill")}
+            {t($ => $.generic.thisWill)}
             <ul className="list-disc list-inside">
-              <li>{t("workItem.detailsView.transitionFromTodoNewState")}</li>
-              <li>{t("workItem.detailsView.transitionFromTodoStartActivity")}</li>
+              <li>{t($ => $.workItem.detailsView.transitionFromTodoNewState)}</li>
+              <li>{t($ => $.workItem.detailsView.transitionFromTodoStartActivity)}</li>
             </ul>
           </p>
         </div>
@@ -140,7 +140,7 @@ function WorkItemHeader({ workItem, titleRef }: { workItem: WorkItem, titleRef: 
       return (
         <Button variant="default" className="flex-1 flex h-12 [&_svg]:size-6!" onClick={handleMarkAsDone}>
           <CircleCheckBig />
-          <span>{t("workItem.card.markAsDone")}</span>
+          <span>{t($ => $.workItem.card.markAsDone)}</span>
         </Button>
       )
     case "done":
@@ -159,7 +159,7 @@ function WorkItemHeader({ workItem, titleRef }: { workItem: WorkItem, titleRef: 
           <TagList>
             {workItem.status && (
               <StatusTag
-                status={t(statusTranslationKey(workItem.status))}
+                status={statusTranslation(workItem.status, t)}
                 textColor={statusTextColor(workItem.status)}
                 backgroundColor={statusBackgroundColor(workItem.status)}
               />
@@ -205,14 +205,14 @@ function SubItems({ workItem }: { workItem: WorkItem }) {
       {subItems?.length == 0 ? (
         <Button variant="default" className="flex items-center w-full h-12" onClick={addSubItem}>
           <Plus className="text-white" />
-          <span>{t("workItem.detailsView.addSubItem")}</span>
+          <span>{t($ => $.workItem.detailsView.addSubItem)}</span>
         </Button>
       ) : (<>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-semibold">{t("workItem.detailsView.subItemsLabel")}</h2>
+          <h2 className="text-base font-semibold">{t($ => $.workItem.detailsView.subItemsLabel)}</h2>
           <Button variant="default" size="sm" className="flex items-center" onClick={addSubItem}>
             <Plus className="text-white" />
-            <span>{t("generic.add")}</span>
+            <span>{t($ => $.generic.add)}</span>
           </Button>
         </div>
         {subItems === null ? (
@@ -246,7 +246,7 @@ function Activities({ workItem }: { workItem: WorkItem }) {
 
   return (
     <section className="space-y-3">
-      <h2 className="text-base font-semibold">{t("workItem.detailsView.activitiesLabel")}</h2>
+      <h2 className="text-base font-semibold">{t($ => $.workItem.detailsView.activitiesLabel)}</h2>
       <NewActivityCard workItem={workItem} first={activities?.length === 0} />
       {activities === null ? (
         <div className="flex justify-center items-center w-full">
@@ -286,16 +286,16 @@ function NewActivityCard({ workItem, first }: { workItem: WorkItem, first: boole
   return (
     <Card>
       <CardHeader>
-        <CardTitle>{t(first ? "workItem.detailsView.newActivityFirst" : "workItem.detailsView.newActivity")}</CardTitle>
+        <CardTitle>{t($ => first ? $.workItem.detailsView.newActivityFirst : $.workItem.detailsView.newActivity)}</CardTitle>
       </CardHeader>
       <CardContent>
         <form>
           <FieldGroup>
             <Field>
-              <Input placeholder={t("activity.editor.activityTitleLabel")} {...newActivityForm.register("title")} />
+              <Input placeholder={t($ => $.activity.editor.activityTitleLabel)} {...newActivityForm.register("title")} />
             </Field>
             <Field>
-              <Input placeholder={t("activity.editor.tagsLabel")} {...newActivityForm.register("tags")} />
+              <Input placeholder={t($ => $.activity.editor.tagsLabel)} {...newActivityForm.register("tags")} />
             </Field>
           </FieldGroup>
         </form>
@@ -303,11 +303,11 @@ function NewActivityCard({ workItem, first }: { workItem: WorkItem, first: boole
       <CardFooter className="flex flex-col gap-2">
         <Button variant="default" className="text-green-800 bg-green-200 w-full flex h-12 [&_svg]:size-6!" onClick={() => handleCreateActivity(true)}>
           <StepForward />
-          <span>{t("workItem.detailsView.createAndStartActivity")}</span>
+          <span>{t($ => $.workItem.detailsView.createAndStartActivity)}</span>
         </Button>
         <Button variant="secondary" className="text-orange-800 bg-orange-200 w-full flex h-12 [&_svg]:size-6!" onClick={() => handleCreateActivity(false)}>
           <Save />
-          <span>{t("workItem.detailsView.createPausedActivity")}</span>
+          <span>{t($ => $.workItem.detailsView.createPausedActivity)}</span>
         </Button>
       </CardFooter>
     </Card>
@@ -329,8 +329,8 @@ function ActivityCard({ activity }: { activity: Activity }) {
           params={{ activityId: activity.id }}
           className="absolute inset-0 z-0"
         />
-        <CardTitle>{activity.title.length > 0 ? activity.title : t("workItem.detailsView.untitledActivity")}</CardTitle>
-        <CardDescription>{t("generic.updatedAt", { time: formatRelativeTime(activity.updatedAt, now, t) })}</CardDescription>
+        <CardTitle>{activity.title.length > 0 ? activity.title : t($ => $.workItem.detailsView.untitledActivity)}</CardTitle>
+        <CardDescription>{t($ => $.generic.updatedAt, { time: formatRelativeTime(activity.updatedAt, now, t) })}</CardDescription>
         <CardAction className="z-10">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -339,7 +339,7 @@ function ActivityCard({ activity }: { activity: Activity }) {
             <DropdownMenuContent>
               <DropdownMenuItem variant="destructive" onClick={() => { NiceModal.show(DeleteActivityConfirmationModal, { activityId: activity.id }) }}>
                 <Trash2 />
-                {t("generic.delete")}
+                {t($ => $.generic.delete)}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -348,7 +348,7 @@ function ActivityCard({ activity }: { activity: Activity }) {
       <CardFooter className="flex flex-row gap-2 items-stretch">
         {activity.archived ? (
           <p className="italic">
-            {t("activity.detailsView.archivedNotice")}
+            {t($ => $.activity.detailsView.archivedNotice)}
           </p>
         ) : (<>
           <Button variant="default" className={cn(
@@ -356,7 +356,7 @@ function ActivityCard({ activity }: { activity: Activity }) {
             activityState == "not_running" ? "text-green-800 bg-green-200" : "text-black bg-gray-200"
           )} disabled={activityState === "running"} onClick={async () => {
             await startActivity(activity.id, now)
-            showToast(t("activity.toast.started"))
+            showToast(t($ => $.activity.toast.started))
           }}>
             <StepForward />
           </Button>
@@ -365,7 +365,7 @@ function ActivityCard({ activity }: { activity: Activity }) {
             activityState == "running" ? "text-orange-800 bg-orange-200" : "text-black bg-gray-200"
           )} disabled={activityState !== "running"} onClick={async () => {
             await stopActivity(activity.id, now)
-            showToast(t("activity.toast.stopped"))
+            showToast(t($ => $.activity.toast.stopped))
           }}>
             <Pause />
           </Button>
