@@ -100,6 +100,7 @@ function RouteComponent() {
 function WorkItemHeader({ workItem, titleRef }: { workItem: WorkItem, titleRef: React.Ref<HTMLElement | null> }) {
   const items = useWorkItems()
   const { t } = useTranslation()
+  const { showToast } = useToast()
 
   const descriptionLines = useMemo(() => {
     return workItem.description?.split(/\r?\n/) || []
@@ -108,10 +109,12 @@ function WorkItemHeader({ workItem, titleRef }: { workItem: WorkItem, titleRef: 
   async function handleTransitionFromTodo() {
     await updateWorkItem(workItem.id, { status: "in_progress" })
     await createActivity({ workItemId: workItem.id, startNow: true })
+    showToast(t($ => $.workItem.toast.transitionFromTodo))
   }
 
   async function handleMarkAsDone() {
     await updateWorkItem(workItem.id, { status: "done" })
+    showToast(t($ => $.workItem.toast.markedAsDone))
   }
 
   function doesStatusHaveAction() {

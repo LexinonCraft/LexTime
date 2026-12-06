@@ -86,6 +86,8 @@
     "toast": {
       "created": "Work-Item erstellt",
       "deleted": "Work-Item gelöscht",
+      "markedAsDone": "Work-Item als erledigt markiert",
+      "transitionFromTodo": "Mit der Arbeit am Work-Item begonnen",
       "updated": "Work-Item aktualisiert"
     }
   }
