@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next"
 import DefaultTitleBarContent from "@/components/DefaultTitleBarContent"
 import ModalView, { ConfirmationModal, simpleModalHandler } from "@/components/ModalView"
 import { Button } from "@/components/ui/button"
-import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
@@ -47,6 +47,7 @@ function EditWorkItemModalInternal({ ...props }: { action: "create", parentId?: 
   const form = useForm({
     defaultValues: formDefaultValues,
   })
+  const formErrors = form.formState.errors
 
   const modal = useModal()
   const { visible, close } = simpleModalHandler(modal)
@@ -99,16 +100,17 @@ function EditWorkItemModalInternal({ ...props }: { action: "create", parentId?: 
           <X />
         </Button>
       </>} rightIcons={<>
-        <Button variant="ghost" aria-label="Settings" className="[&_svg]:size-6! text-primary" onClick={handleSave}>
+        <Button variant="ghost" aria-label="Settings" className="[&_svg]:size-6! text-primary" onClick={form.handleSubmit(handleSave)}>
           <Check />
         </Button>
       </>} />} >
         <div className="p-5">
           <form>
             <FieldGroup>
-              <Field>
+              <Field data-invalid={formErrors.title !== undefined}>
                 <FieldLabel>{t($ => $.workItem.editor.workItemTitleLabel)}</FieldLabel>
-                <Input placeholder="Doing homework" {...form.register("title")} />
+                <Input placeholder="Doing homework" {...form.register("title", { required: true })} aria-invalid={formErrors.title !== undefined} />
+                {formErrors.title?.type === "required" && <FieldError>{t($ => $.workItem.editor.workItemTitleRequired)}</FieldError>}
                 <FieldDescription>{t($ => $.workItem.editor.workItemTitleDescription)}</FieldDescription>
               </Field>
               <Field>

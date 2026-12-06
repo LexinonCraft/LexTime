@@ -74,7 +74,8 @@ export default interface Resources {
         "workItemDescriptionLabel": "Description",
         "workItemDescriptionPlaceholder": "Lorem ipsum dolor sit amet",
         "workItemTitleDescription": "Mandatory title of the work item",
-        "workItemTitleLabel": "Title"
+        "workItemTitleLabel": "Title",
+        "workItemTitleRequired": "A work item title is required"
       },
       "modal": {
         "deleteQuestion": "Are you sure you want to delete this work item?"

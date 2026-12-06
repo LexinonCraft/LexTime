@@ -72,7 +72,8 @@
       "workItemDescriptionLabel": "Beschreibung",
       "workItemDescriptionPlaceholder": "Lorem ipsum dolor sit amet",
       "workItemTitleDescription": "Pflichtfeld: Titel des Work-Items",
-      "workItemTitleLabel": "Titel"
+      "workItemTitleLabel": "Titel",
+      "workItemTitleRequired": "Ein Titel für das Work-Item ist erforderlich"
     },
     "modal": {
       "deleteQuestion": "Bist du sicher, dass du dieses Work-Item löschen möchtest?"
