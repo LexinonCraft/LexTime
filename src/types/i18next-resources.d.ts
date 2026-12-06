@@ -88,6 +88,8 @@ export default interface Resources {
       "toast": {
         "created": "Work item created",
         "deleted": "Work item deleted",
+        "markedAsDone": "Marked work item as done",
+        "transitionFromTodo": "Started working on the work item",
         "updated": "Work item updated"
       }
     }
