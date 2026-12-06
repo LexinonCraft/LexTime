@@ -152,7 +152,7 @@ function WorkItemHeader({ workItem, titleRef }: { workItem: WorkItem, titleRef: 
 
   return (
     <section className="space-y-3">
-      <Card key={workItem.id}>
+      <Card>
         <CardHeader>
           <CardDescription>{getPath(items, workItem.id)}</CardDescription>
           <CardTitle ref={titleRef as React.RefObject<HTMLDivElement>}>{workItem?.title}</CardTitle>
@@ -222,18 +222,61 @@ function SubItems({ workItem }: { workItem: WorkItem }) {
         ) : (
           <div className="flex flex-col gap-2">
             {subItems.map((subItem) => (
-              <Link key={subItem.id} to="/projects/$projectId" params={{ projectId: subItem.id }}>
-                <Card>
-                  <CardHeader>
-                    <CardTitle>{subItem.title}</CardTitle>
-                  </CardHeader>
-                </Card>
-              </Link>
+              <SubItemCard key={subItem.id} subItem={subItem} />
             ))}
           </div>
         )}
       </>)}
     </section>
+  )
+}
+
+function SubItemCard({ subItem }: { subItem: WorkItem }) {
+  const { t } = useTranslation()
+
+  return (
+    <Card size="sm" className="relative">
+      <Link to="/projects/$projectId" params={{ projectId: subItem.id }} className="absolute inset-0 z-0" />
+      <CardHeader>
+        <CardTitle>{subItem.title}</CardTitle>
+        <TagList>
+          {subItem.status && (
+            <StatusTag
+              status={statusTranslation(subItem.status, t)}
+              textColor={statusTextColor(subItem.status)}
+              backgroundColor={statusBackgroundColor(subItem.status)}
+            />
+          )}
+          {subItem.tags?.map((tag) => (
+            <Hashtag tag={tag} key={tag} />
+          ))}
+        </TagList>
+        <CardAction className="z-10">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost">
+                <Ellipsis className="text-primary" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem onClick={() => NiceModal.show(EditWorkItemModal, { workItem: subItem })}>
+                <Pencil />
+                {t($ => $.generic.edit)}
+              </DropdownMenuItem>
+              <DropdownMenuItem variant="destructive" onClick={() => NiceModal.show(DeleteWorkItemConfirmationModal, { workItemId: subItem.id, handleGoBack: () => {} })}>
+                <Trash2 />
+                {t($ => $.generic.delete)}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </CardAction>
+      </CardHeader>
+      {subItem.description && (
+        <CardContent>
+          <p className="line-clamp-2">{subItem.description}</p>
+        </CardContent>
+      )}
+    </Card>
   )
 }
 

@@ -30,7 +30,7 @@ export async function createWorkItem(input: CreateWorkItemInput): Promise<WorkIt
     title: input.title.trim(),
     description: input.description?.trim() ?? "",
     parentId: input.parentId ?? null,
-    status: input.status ?? "todo",
+    status: input.status,
     tags: normalizeTags(input.tags ?? []),
     createdAt: now,
     updatedAt: now,

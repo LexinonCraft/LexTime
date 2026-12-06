@@ -33,6 +33,7 @@ export default interface Resources {
       "cannotBeUndone": "This action cannot be undone.",
       "daysAgo": "{{time}}d ago",
       "delete": "Delete",
+      "edit": "Edit",
       "hoursAgo": "{{time}}h ago",
       "justNow": "just now",
       "minutesAgo": "{{time}}m ago",

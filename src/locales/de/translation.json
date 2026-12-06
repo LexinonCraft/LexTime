@@ -31,6 +31,7 @@
     "cannotBeUndone": "Diese Aktion kann nicht rückgängig gemacht werden.",
     "daysAgo": "vor {{time}} Tagen",
     "delete": "Löschen",
+    "edit": "Bearbeiten",
     "hoursAgo": "vor {{time}} Stunden",
     "justNow": "gerade eben",
     "minutesAgo": "vor {{time}} Minuten",
