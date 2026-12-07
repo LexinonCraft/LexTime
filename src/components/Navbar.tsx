@@ -41,7 +41,7 @@ function NavbarItem({ entry: { icon: Icon, route }, selected }: { entry: Entry, 
 export default function Navbar() {
   const matchRoute = useMatchRoute()
 
-  return <div className="fixed bottom-5 left-5 right-5 h-15 rounded-[15em] flex flex-row justify-stretch bg-[rgba(230,230,230,0.5)] border backdrop-blur-xl browser:hidden">
+  return <div className="fixed z-20 bottom-5 left-5 right-5 h-15 rounded-[15em] flex flex-row justify-stretch bg-[rgba(230,230,230,0.5)] border backdrop-blur-xl browser:hidden">
     {entries.map((entry, i) => <NavbarItem key={i} entry={entry} selected={matchRoute({ to: entry.route }) !== false} />)}
   </div>
 }
