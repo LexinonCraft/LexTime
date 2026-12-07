@@ -26,7 +26,7 @@ export async function createWorkItem(input: CreateWorkItemInput): Promise<WorkIt
   const now = Date.now()
 
   const workItem: WorkItem = {
-    id: createId("item"),
+    id: createId(),
     title: input.title.trim(),
     description: input.description?.trim() ?? "",
     parentId: input.parentId ?? null,

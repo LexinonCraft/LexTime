@@ -1,6 +1,8 @@
 import { db } from "@/lib/db"
 import type { Activity, SeedState, WorkItem } from "@/types/domain"
 
+import { createId } from "./id"
+
 const SEED_ROW_ID = "seed"
 
 export async function ensureSeedData(): Promise<void> {
@@ -12,9 +14,9 @@ export async function ensureSeedData(): Promise<void> {
 
   const now = Date.now()
 
-  const universityId = "seed-university"
-  const dataStructuresId = "seed-datastructures"
-  const sheetId = "seed-exercise-sheet-1"
+  const universityId = createId()
+  const dataStructuresId = createId()
+  const sheetId = createId()
 
   const items: WorkItem[] = [
     {
@@ -55,9 +57,11 @@ export async function ensureSeedData(): Promise<void> {
     },
   ]
 
+  const activityId = createId()
+
   const activities: Activity[] = [
     {
-      id: "seed-activity-sheet-1",
+      id: activityId,
       workItemId: sheetId,
       title: "Morning focus block",
       tags: ["home"],
@@ -72,14 +76,14 @@ export async function ensureSeedData(): Promise<void> {
     await db.activities.bulkAdd(activities)
     await db.activitySessions.bulkAdd([
       {
-        id: "seed-session-1",
-        activityId: "seed-activity-sheet-1",
+        id: createId(),
+        activityId: activityId,
         startAt: now - 2_700_000,
         endAt: now - 2_100_000,
       },
       {
-        id: "seed-session-2",
-        activityId: "seed-activity-sheet-1",
+        id: createId(),
+        activityId: activityId,
         startAt: now - 1_800_000,
         endAt: now - 1_200_000,
       },
