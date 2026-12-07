@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import NiceModal from "@ebay/nice-modal-react"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { useLiveQuery } from "dexie-react-hooks"
@@ -24,17 +24,18 @@ import useActivityStatus from "@/hooks/useActivityStatus"
 import useBack from "@/hooks/useBack"
 import { useNow } from "@/hooks/useNow"
 import useOnScreen from "@/hooks/useOnScreen"
-import { useWorkItem, useWorkItems } from "@/hooks/useWorkItems"
+import { useWorkItem } from "@/hooks/useWorkItems"
 import TitleBarLayout from "@/layouts/TitleBarLayout"
 import { CreateWorkItemModal, DeleteActivityConfirmationModal, DeleteWorkItemConfirmationModal, EditWorkItemModal, WorkItemNotFoundModal } from "@/lib/modals"
 import { formatRelativeTime } from "@/lib/time"
 import { cn } from "@/lib/utils"
-import { getPath, statusTranslation } from "@/lib/workItems"
+import { getFirstAncestors, statusTranslation } from "@/lib/workItems"
 import { statusBackgroundColor,statusTextColor } from "@/lib/workItems"
 import type { Activity, WorkItem } from "@/types/domain"
 
 export const Route = createFileRoute("/projects/$projectId")({
   component: RouteComponent,
+  remountDeps: ({ params }) => ({ projectId: params.projectId })
 })
 
 function RouteComponent() {
@@ -48,6 +49,18 @@ function RouteComponent() {
   
   const openedNotFoundModal = useRef<boolean>(false)
 
+  const [ancestorsData, setAncestorsData] = useState<{ ancestors: WorkItem[], truncated: boolean } | null>(null)
+  useEffect(() => {
+    async function fetchAncestors() {
+      if (!workItem) {
+        return
+      }
+      const result = await getFirstAncestors(workItem, 2)
+      setAncestorsData(result)
+    }
+    fetchAncestors()
+  }, [workItem])
+
   async function showNotFoundModal() {
     await NiceModal.show(WorkItemNotFoundModal)
     back()
@@ -60,7 +73,7 @@ function RouteComponent() {
     }
   }, [loading, workItem, openedNotFoundModal])
 
-  if (!workItem) {
+  if (!workItem || !ancestorsData) {
     return <LoadingPage />
   }
 
@@ -89,7 +102,7 @@ function RouteComponent() {
       } />
     }>
       <div className="p-3 flex flex-col gap-3">
-        <WorkItemHeader workItem={workItem} titleRef={titleRef} />
+        <WorkItemHeader workItem={workItem} titleRef={titleRef} ancestorsData={ancestorsData} />
         <SubItems workItem={workItem} />
         <Activities workItem={workItem} />
       </div>
@@ -97,8 +110,7 @@ function RouteComponent() {
   )
 }
 
-function WorkItemHeader({ workItem, titleRef }: { workItem: WorkItem, titleRef: React.Ref<HTMLElement | null> }) {
-  const items = useWorkItems()
+function WorkItemHeader({ workItem, titleRef, ancestorsData }: { workItem: WorkItem, titleRef: React.Ref<HTMLElement | null>, ancestorsData: { ancestors: WorkItem[], truncated: boolean } }) {
   const { t } = useTranslation()
   const { showToast } = useToast()
 
@@ -157,7 +169,17 @@ function WorkItemHeader({ workItem, titleRef }: { workItem: WorkItem, titleRef: 
     <section className="space-y-3">
       <Card>
         <CardHeader>
-          <CardDescription>{getPath(items, workItem.id)}</CardDescription>
+          {ancestorsData.ancestors.length > 0 && (
+            <CardDescription>
+              {ancestorsData.truncated && <span>... / </span>}
+              {ancestorsData.ancestors.toReversed().map((ancestor) => (
+                <span key={ancestor.id}>
+                  <Link to="/projects/$projectId" params={{ projectId: ancestor.id }} className="underline">{ancestor.title}</Link>
+                  {" / "}
+                </span>
+              ))}
+            </CardDescription>
+          )}
           <CardTitle ref={titleRef as React.RefObject<HTMLDivElement>}>{workItem?.title}</CardTitle>
           <TagList>
             {workItem.status && (

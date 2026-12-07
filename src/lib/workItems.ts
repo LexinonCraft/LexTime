@@ -1,5 +1,6 @@
 import type { TFunction } from "i18next"
 
+import { getWorkItemById } from "@/data/repositories/workItemsRepository"
 import type { WorkItem, WorkItemStatus } from "@/types/domain"
 
 export interface WorkItemTreeNode {
@@ -180,3 +181,24 @@ export function statusTextColor(status: WorkItemStatus): string {
 }
 
 export const workItemStatuses: WorkItemStatus[] = ["todo", "in_progress", "done"]
+
+export async function getFirstAncestors(item: WorkItem, n: number): Promise<{ ancestors: WorkItem[], truncated: boolean }> {
+  if (n > 0) {
+    if (item.parentId !== null) {
+      const parent = await getWorkItemById(item.parentId)
+      if (!parent) {
+        return { ancestors: [], truncated: false }
+      }
+
+      const result = await getFirstAncestors(parent, n - 1)
+      return {
+        ancestors: [parent, ...result.ancestors],
+        truncated: result.truncated
+      }
+    } else {
+      return { ancestors: [], truncated: false }
+    }
+  } else {
+    return { ancestors: [], truncated: item.parentId !== null }
+  }
+}
