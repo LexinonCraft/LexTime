@@ -19,6 +19,7 @@
   "activity.toast.unarchived": "Toast message shown when an activity is unarchived",
   "activity.toast.updated": "Toast message shown when an activity is updated",
 
+  "generic.add": "Add action",
   "generic.archive": "Archive action",
   "generic.cancel": "Cancel button label",
   "generic.cannotBeUndone": "Message indicating that an action cannot be undone",
@@ -28,11 +29,41 @@
   "generic.justNow": "Relative time for a recent event",
   "generic.minutesAgo": "Relative time in minutes",
   "generic.ok": "OK button label",
+  "generic.thisWill": "Message indicating what the action will do",
   "generic.unarchive": "Un-Archive action",
   "generic.undo": "Undo button label",
   "generic.updatedAt": "Relative time when an item was updated",
 
   "test": "Test translation",
 
-  "workItem.card.markAsDone": "Action to mark a work item as done"
+  "workItem.card.markAsDone": "Action to mark a work item as done",
+
+  "workItem.detailsView.activitiesLabel": "Label for the activities section in the work item details view",
+  "workItem.detailsView.addSubItem": "Label for the 'Add Sub Item' button in the work item details view",
+  "workItem.detailsView.createAndStartActivity": "Label for the 'Create and Start Activity' button in the work item details view",
+  "workItem.detailsView.createPausedActivity": "Label for the 'Create Activity & Start Later' button in the work item details view",
+  "workItem.detailsView.newActivity": "Label for the new activity section in the work item details view",
+  "workItem.detailsView.newActivityFirst": "Label for the new activity section when it is the first activity in the work item details view",
+  "workItem.detailsView.noSubItems": "Message shown when there are no sub items in the work item details view",
+  "workItem.detailsView.subItemsLabel": "Label for the sub items section in the work item details view",
+  "workItem.detailsView.transitionFromTodoButton": "Label for the button in the work item details view for transitioning from 'To do' to 'In progress'",
+  "workItem.detailsView.transitionFromTodoNewState": "Description of the new state when transitioning from 'To do'",
+  "workItem.detailsView.transitionFromTodoStartActivity": "Description of starting an activity when transitioning from 'To do'",
+
+  "workItem.editor.modalTitle": "Edit work item modal title",
+  "workItem.editor.statusDescription": "Description of the work item status",
+  "workItem.editor.statusLabel": "Work item status field label",
+  "workItem.editor.statusSelectLabel": "Label for the status select dropdown,",
+  "workItem.editor.statusSelectNone": "Select option for not tracking any status",
+  "workItem.editor.tagsDescription": "Description of the work item tags",
+  "workItem.editor.tagsLabel": "Work item tags field label",
+  "workItem.editor.workItemDescriptionDescription": "Description of the work item description",
+  "workItem.editor.workItemDescriptionLabel": "Work item description field label",
+  "workItem.editor.workItemDescriptionPlaceholder": "Placeholder text for the work item description",
+  "workItem.editor.workItemTitleDescription": "Description of the work item title",
+  "workItem.editor.workItemTitleLabel": "Work item title field label",
+
+  "workItem.status.done": "Work item status 'Done'",
+  "workItem.status.in_progress": "Work item status 'In progress'",
+  "workItem.status.todo": "Work item status 'To do'"
 }

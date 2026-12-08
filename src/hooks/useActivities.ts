@@ -56,8 +56,6 @@ export function useRecentActivities(limit = 8): ActivityWithSessions[] {
 
 export function useActivity(activityId: string | undefined): { loading: boolean, activityWithSessions: ActivityWithSessions | undefined } {
   return useLiveQuery(async () => {
-    await new Promise(resolve => setTimeout(resolve, 2000)) // DEBUG: remove
-
     if (!activityId) {
       return { loading: true, activityWithSessions: undefined }
     }

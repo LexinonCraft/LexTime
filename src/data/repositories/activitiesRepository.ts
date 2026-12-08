@@ -39,7 +39,7 @@ export async function getActivityById(activityId: string): Promise<Activity | un
 
 export async function createActivity(input: CreateActivityInput): Promise<Activity> {
   const now = Date.now()
-  const activityId = createId("activity")
+  const activityId = createId()
   const workItem = await db.workItems.get(input.workItemId)
   const startNow = input.startNow ?? true
 
@@ -58,7 +58,7 @@ export async function createActivity(input: CreateActivityInput): Promise<Activi
 
     if (startNow) {
       await db.activitySessions.add({
-        id: createId("session"),
+        id: createId(),
         activityId,
         startAt: now,
         endAt: null,
@@ -103,7 +103,7 @@ export async function startActivity(activityId: string, now: number): Promise<vo
         updatedAt: now,
       })
 
-      const newSessionId = createId("session")
+      const newSessionId = createId()
       await db.activitySessions.add({
         id: newSessionId,
         activityId,
@@ -173,7 +173,7 @@ export async function addActivitySession(
 
   await db.transaction("rw", db.activities, db.activitySessions, async () => {
     await db.activitySessions.add({
-      id: createId("session"),
+      id: createId(),
       activityId,
       ...session,
     })

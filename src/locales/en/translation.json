@@ -25,15 +25,18 @@
     }
   },
   "generic": {
+    "add": "Add",
     "archive": "Archive",
     "cancel": "Cancel",
     "cannotBeUndone": "This action cannot be undone.",
     "daysAgo": "{{time}}d ago",
     "delete": "Delete",
+    "edit": "Edit",
     "hoursAgo": "{{time}}h ago",
     "justNow": "just now",
     "minutesAgo": "{{time}}m ago",
     "ok": "OK",
+    "thisWill": "This will:",
     "unarchive": "Un-archive",
     "undo": "Undo",
     "updatedAt": "updated {{time}}"
@@ -41,6 +44,51 @@
   "workItem": {
     "card": {
       "markAsDone": "Mark as done"
+    },
+    "detailsView": {
+      "activitiesLabel": "Activities",
+      "addSubItem": "Add sub work item",
+      "createAndStartActivity": "Create & start activity",
+      "createPausedActivity": "Create activity & start later",
+      "newActivity": "New activity",
+      "newActivityFirst": "Create an activity",
+      "notFound": "Work item not found",
+      "subItemsLabel": "Sub items",
+      "transitionFromTodoButton": "Start working",
+      "transitionFromTodoNewState": "Set the status to \"In progress\"",
+      "transitionFromTodoStartActivity": "Start an activity",
+      "untitledActivity": "Untitled activity"
+    },
+    "editor": {
+      "createModalTitle": "Create work item",
+      "editModalTitle": "Edit work item",
+      "statusDescription": "Optionally track the status of the work item",
+      "statusLabel": "Status",
+      "statusSelectLabel": "Status tags",
+      "statusSelectNone": "Do not track status",
+      "tagsDescription": "Multiple tags can be separated by commas",
+      "tagsLabel": "Tags",
+      "workItemDescriptionDescription": "Optional description of the activity",
+      "workItemDescriptionLabel": "Description",
+      "workItemDescriptionPlaceholder": "Lorem ipsum dolor sit amet",
+      "workItemTitleDescription": "Mandatory title of the work item",
+      "workItemTitleLabel": "Title",
+      "workItemTitleRequired": "A work item title is required"
+    },
+    "modal": {
+      "deleteQuestion": "Are you sure you want to delete this work item?"
+    },
+    "status": {
+      "done": "Done",
+      "in_progress": "In progress",
+      "todo": "To do"
+    },
+    "toast": {
+      "created": "Work item created",
+      "deleted": "Work item deleted",
+      "markedAsDone": "Marked work item as done",
+      "transitionFromTodo": "Started working on the work item",
+      "updated": "Work item updated"
     }
   }
 }

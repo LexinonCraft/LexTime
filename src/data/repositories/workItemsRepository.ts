@@ -7,11 +7,15 @@ export interface CreateWorkItemInput {
   description?: string
   parentId?: string | null
   tags?: string[]
-  status?: WorkItemStatus
+  status: WorkItemStatus | null
 }
 
 export async function listWorkItems(): Promise<WorkItem[]> {
   return db.workItems.orderBy("updatedAt").reverse().toArray()
+}
+
+export async function listSubItems(parentId: string): Promise<WorkItem[]> {
+  return (await db.workItems.where("parentId").equals(parentId).toArray()).sort((a, b) => b.updatedAt - a.updatedAt)
 }
 
 export async function getWorkItemById(id: string): Promise<WorkItem | undefined> {
@@ -22,15 +26,14 @@ export async function createWorkItem(input: CreateWorkItemInput): Promise<WorkIt
   const now = Date.now()
 
   const workItem: WorkItem = {
-    id: createId("item"),
+    id: createId(),
     title: input.title.trim(),
     description: input.description?.trim() ?? "",
     parentId: input.parentId ?? null,
-    status: input.status ?? "todo",
+    status: input.status,
     tags: normalizeTags(input.tags ?? []),
     createdAt: now,
     updatedAt: now,
-    allowActivities: true, // TODO
     archived: false,
   }
 
@@ -75,6 +78,10 @@ export async function touchWorkItem(id: string): Promise<void> {
 
 export async function listRecentlyUpdatedWorkItems(limit = 8): Promise<WorkItem[]> {
   return db.workItems.orderBy("updatedAt").reverse().limit(limit).toArray()
+}
+
+export async function deleteWorkItem(id: string): Promise<void> {
+  await db.workItems.delete(id)
 }
 
 function normalizeTags(tags: string[]): string[] {
