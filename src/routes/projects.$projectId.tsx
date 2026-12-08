@@ -16,6 +16,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem,DropdownMenuTrigger
 import { Field, FieldGroup } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useToast } from "@/components/ui/toast"
 import { createActivity, listActivitiesForWorkItem } from "@/data/repositories/activitiesRepository"
 import { listSubItems, updateWorkItem } from "@/data/repositories/workItemsRepository"
@@ -103,8 +104,18 @@ function RouteComponent() {
     }>
       <div className="p-3 flex flex-col gap-3">
         <WorkItemHeader workItem={workItem} titleRef={titleRef} ancestorsData={ancestorsData} />
-        <SubItems workItem={workItem} />
-        <Activities workItem={workItem} />
+        <Tabs defaultValue="activities">
+          <TabsList variant="line" className="w-full">
+            <TabsTrigger value="activities">{t($ => $.workItem.detailsView.activitiesLabel)}</TabsTrigger>
+            <TabsTrigger value="subItems">{t($ => $.workItem.detailsView.subItemsLabel)}</TabsTrigger>
+          </TabsList>
+          <TabsContent value="subItems">
+            <SubItems workItem={workItem} />
+          </TabsContent>
+          <TabsContent value="activities">
+            <Activities workItem={workItem} />
+          </TabsContent>
+        </Tabs>
       </div>
     </TitleBarLayout>
   )
@@ -312,10 +323,21 @@ function Activities({ workItem }: { workItem: WorkItem }) {
     return await listActivitiesForWorkItem(workItem.id)
   }, [workItem.id], null)
 
+  const [newActivityMode, setNewActivityMode] = useState(false)
+  const showNewActivityCard = newActivityMode || (activities?.length === 0)
+
   return (
     <section className="space-y-3">
-      <h2 className="text-base font-semibold">{t($ => $.workItem.detailsView.activitiesLabel)}</h2>
-      <NewActivityCard workItem={workItem} first={activities?.length === 0} />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-base font-semibold">{t($ => $.workItem.detailsView.activitiesLabel)}</h2>
+        {!showNewActivityCard && (
+          <Button variant="default" size="sm" className="flex items-center" onClick={() => setNewActivityMode(true)}>
+            <Plus className="text-white" />
+            <span>{t($ => $.generic.add)}</span>
+          </Button>
+        )}
+      </div>
+      {showNewActivityCard && <NewActivityCard workItem={workItem} first={activities?.length === 0} onActivityCreated={() => setNewActivityMode(false)} />}
       {activities === null ? (
         <div className="flex justify-center items-center w-full">
           <Spinner />
@@ -330,7 +352,7 @@ function Activities({ workItem }: { workItem: WorkItem }) {
   )
 }
 
-function NewActivityCard({ workItem, first }: { workItem: WorkItem, first: boolean }) {
+function NewActivityCard({ workItem, first, onActivityCreated }: { workItem: WorkItem, first: boolean, onActivityCreated: () => void }) {
   const { t } = useTranslation()
 
   const newActivityForm = useForm({
@@ -349,6 +371,7 @@ function NewActivityCard({ workItem, first }: { workItem: WorkItem, first: boole
       tags: tags.split(",").map(tag => tag.trim()),
       startNow: startInstantly
     })
+    onActivityCreated()
   }
 
   return (
