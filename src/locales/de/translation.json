@@ -49,11 +49,12 @@
     "detailsView": {
       "activitiesLabel": "Aktivitäten",
       "addSubItem": "Unter-Work-Item hinzufügen",
-      "archived": "",
+      "archived": "Dieses Work-Item wurde archiviert.",
       "createAndStartActivity": "Aktivität erstellen & starten",
       "createPausedActivity": "Aktivität erstellen & später starten",
       "newActivity": "Neue Aktivität",
       "newActivityFirst": "Erstelle eine Aktivität",
+      "noSubItems": "Unterteile dieses Work-Item in Unter-Items",
       "notFound": "Work-Item nicht gefunden",
       "subItemsLabel": "Unter-Items",
       "transitionFromTodoButton": "Mit der Arbeit beginnen",
@@ -86,12 +87,12 @@
       "todo": "Zu erledigen"
     },
     "toast": {
-      "archived": "",
+      "archived": "Work-Item archiviert",
       "created": "Work-Item erstellt",
       "deleted": "Work-Item gelöscht",
       "markedAsDone": "Work-Item als erledigt markiert",
       "transitionFromTodo": "Mit der Arbeit am Work-Item begonnen",
-      "unarchived": "",
+      "unarchived": "Work-Item wiederhergestellt",
       "updated": "Work-Item aktualisiert"
     }
   }

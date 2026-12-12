@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import NiceModal from "@ebay/nice-modal-react"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { useLiveQuery } from "dexie-react-hooks"
-import { Archive, ChevronLeft, CircleCheckBig, CircleEllipsis, Ellipsis, Pause, Pencil, Plus, Save, StepForward } from "lucide-react"
+import { Archive, ChevronLeft, CircleCheckBig, CircleEllipsis, Ellipsis, ListChecks, Pause, Pencil, Plus, Save, StepForward } from "lucide-react"
 import { Trash2 } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { useTranslation } from "react-i18next"
@@ -13,6 +13,7 @@ import { Hashtag, StatusTag, TagList } from "@/components/Tag"
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem,DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Field, FieldGroup } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
@@ -129,7 +130,7 @@ function RouteComponent() {
         </DropdownMenu>
       } />
     }>
-      <div className="p-3 flex flex-col gap-3">
+      <div className="p-3 flex flex-col gap-3 h-full">
         <WorkItemHeader workItem={workItem} titleRef={titleRef} ancestorsData={ancestorsData} handleUnarchiveWorkItem={handleUnarchiveWorkItem} />
         <Tabs defaultValue="activities">
           <TabsList variant="line" className="w-full">
@@ -270,12 +271,25 @@ function SubItems({ workItem }: { workItem: WorkItem }) {
   }
 
   return (
-    <section className="space-y-3">
+    <section className="space-y-3 h-full">
       {subItems?.length == 0 ? (
-        <Button variant="default" className="flex items-center w-full h-12" onClick={addSubItem}>
-          <Plus className="text-white" />
-          <span>{t($ => $.workItem.detailsView.addSubItem)}</span>
-        </Button>
+        <div className="flex flex-col items-center justify-center h-full">
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <ListChecks />
+              </EmptyMedia>
+              <EmptyTitle>{t($ => $.workItem.detailsView.subItemsLabel)}</EmptyTitle>
+              <EmptyDescription>{t($ => $.workItem.detailsView.noSubItems)}</EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <Button variant="default" className="flex items-center w-full h-12" onClick={addSubItem}>
+                <Plus className="text-white" />
+                <span>{t($ => $.workItem.detailsView.addSubItem)}</span>
+              </Button>
+            </EmptyContent>
+          </Empty>
+        </div>
       ) : (<>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-semibold">{t($ => $.workItem.detailsView.subItemsLabel)}</h2>

@@ -56,6 +56,7 @@ export default interface Resources {
         "createPausedActivity": "Create activity & start later",
         "newActivity": "New activity",
         "newActivityFirst": "Create an activity",
+        "noSubItems": "Split up this work item into sub items",
         "notFound": "Work item not found",
         "subItemsLabel": "Sub items",
         "transitionFromTodoButton": "Start working",
