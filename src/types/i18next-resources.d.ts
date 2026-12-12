@@ -51,6 +51,7 @@ export default interface Resources {
       "detailsView": {
         "activitiesLabel": "Activities",
         "addSubItem": "Add sub work item",
+        "archived": "This work item has been archived.",
         "createAndStartActivity": "Create & start activity",
         "createPausedActivity": "Create activity & start later",
         "newActivity": "New activity",
@@ -87,10 +88,12 @@ export default interface Resources {
         "todo": "To do"
       },
       "toast": {
+        "archived": "Work item archived",
         "created": "Work item created",
         "deleted": "Work item deleted",
         "markedAsDone": "Marked work item as done",
         "transitionFromTodo": "Started working on the work item",
+        "unarchived": "Work item unarchived",
         "updated": "Work item updated"
       }
     }

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import NiceModal from "@ebay/nice-modal-react"
 import { createFileRoute, Link } from "@tanstack/react-router"
 import { useLiveQuery } from "dexie-react-hooks"
-import { ChevronLeft, CircleCheckBig, CircleEllipsis, Ellipsis, Pause, Pencil, Plus, Save, StepForward } from "lucide-react"
+import { Archive, ChevronLeft, CircleCheckBig, CircleEllipsis, Ellipsis, Pause, Pencil, Plus, Save, StepForward } from "lucide-react"
 import { Trash2 } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { useTranslation } from "react-i18next"
@@ -19,7 +19,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useToast } from "@/components/ui/toast"
 import { createActivity, listActivitiesForWorkItem } from "@/data/repositories/activitiesRepository"
-import { listSubItems, updateWorkItem } from "@/data/repositories/workItemsRepository"
+import { archiveWorkItem, listSubItems, unarchiveWorkItem, updateWorkItem } from "@/data/repositories/workItemsRepository"
 import { useActivityActions } from "@/hooks/useActivities"
 import useActivityStatus from "@/hooks/useActivityStatus"
 import useBack from "@/hooks/useBack"
@@ -48,6 +48,7 @@ function RouteComponent() {
   const back = useBack("/projects")
 
   const { t } = useTranslation()
+  const { showToast } = useToast()
   
   const openedNotFoundModal = useRef<boolean>(false)
 
@@ -79,6 +80,20 @@ function RouteComponent() {
     return <LoadingPage />
   }
 
+  async function handleArchiveWorkItem() {
+    if (workItem) {
+      const { undo } = await archiveWorkItem(workItem.id)
+      showToast(t($ => $.workItem.toast.archived), { buttonLabel: t($ => $.generic.undo), onButtonClick: () => { undo(); showToast(t($ => $.workItem.toast.unarchived)) } })
+    }
+  }
+  
+  async function handleUnarchiveWorkItem() {
+    if (workItem) {
+      const { undo } = await unarchiveWorkItem(workItem.id)
+      showToast(t($ => $.workItem.toast.unarchived), { buttonLabel: t($ => $.generic.undo), onButtonClick: () => { undo(); showToast(t($ => $.workItem.toast.archived)) } })
+    }
+  }
+
   return (
     <TitleBarLayout titleBarContent={
       <DefaultTitleBarContent title={
@@ -95,6 +110,17 @@ function RouteComponent() {
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent>
+            {workItem.archived ? (
+              <DropdownMenuItem onClick={handleUnarchiveWorkItem}>
+                <Archive />
+                {t($ => $.generic.unarchive)}
+              </DropdownMenuItem>
+            ) : (
+              <DropdownMenuItem onClick={handleArchiveWorkItem}>
+                <Archive />
+                {t($ => $.generic.archive)}
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem variant="destructive" onClick={() => NiceModal.show(DeleteWorkItemConfirmationModal, { workItemId: workItem.id, handleGoBack: back })}>
               <Trash2 />
               {t($ => $.generic.delete)}
@@ -104,7 +130,7 @@ function RouteComponent() {
       } />
     }>
       <div className="p-3 flex flex-col gap-3">
-        <WorkItemHeader workItem={workItem} titleRef={titleRef} ancestorsData={ancestorsData} />
+        <WorkItemHeader workItem={workItem} titleRef={titleRef} ancestorsData={ancestorsData} handleUnarchiveWorkItem={handleUnarchiveWorkItem} />
         <Tabs defaultValue="activities">
           <TabsList variant="line" className="w-full">
             <TabsTrigger value="activities">{t($ => $.workItem.detailsView.activitiesLabel)}</TabsTrigger>
@@ -122,7 +148,7 @@ function RouteComponent() {
   )
 }
 
-function WorkItemHeader({ workItem, titleRef, ancestorsData }: { workItem: WorkItem, titleRef: React.Ref<HTMLElement | null>, ancestorsData: { ancestors: WorkItem[], truncated: boolean } }) {
+function WorkItemHeader({ workItem, titleRef, ancestorsData, handleUnarchiveWorkItem }: { workItem: WorkItem, titleRef: React.Ref<HTMLElement | null>, ancestorsData: { ancestors: WorkItem[], truncated: boolean }, handleUnarchiveWorkItem: () => Promise<void> }) {
   const { t } = useTranslation()
   const { showToast } = useToast()
 
@@ -141,11 +167,17 @@ function WorkItemHeader({ workItem, titleRef, ancestorsData }: { workItem: WorkI
     showToast(t($ => $.workItem.toast.markedAsDone))
   }
 
-  function doesStatusHaveAction() {
-    return workItem.status === "todo" || workItem.status === "in_progress"
+  function shouldShowCardFooter() {
+    return workItem.status === "todo" || workItem.status === "in_progress" || workItem.archived
   }
 
   function cardFooterContent() {
+    if (workItem.archived) {
+      return (
+        <p><span className="italic">{t($ => $.workItem.detailsView.archived)}</span> (<a href="#" className="underline text-primary" onClick={handleUnarchiveWorkItem}>{t($ => $.generic.unarchive)}</a>)</p>
+      )
+    }
+
     switch (workItem.status) {
     case "todo":
       return (
@@ -216,7 +248,7 @@ function WorkItemHeader({ workItem, titleRef, ancestorsData }: { workItem: WorkI
             ))}
           </CardContent>
         )}
-        {doesStatusHaveAction() && (
+        {shouldShowCardFooter() && (
           <CardFooter>
             {cardFooterContent()}
           </CardFooter>

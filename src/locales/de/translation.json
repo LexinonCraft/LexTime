@@ -49,6 +49,7 @@
     "detailsView": {
       "activitiesLabel": "Aktivitäten",
       "addSubItem": "Unter-Work-Item hinzufügen",
+      "archived": "",
       "createAndStartActivity": "Aktivität erstellen & starten",
       "createPausedActivity": "Aktivität erstellen & später starten",
       "newActivity": "Neue Aktivität",
@@ -85,10 +86,12 @@
       "todo": "Zu erledigen"
     },
     "toast": {
+      "archived": "",
       "created": "Work-Item erstellt",
       "deleted": "Work-Item gelöscht",
       "markedAsDone": "Work-Item als erledigt markiert",
       "transitionFromTodo": "Mit der Arbeit am Work-Item begonnen",
+      "unarchived": "",
       "updated": "Work-Item aktualisiert"
     }
   }

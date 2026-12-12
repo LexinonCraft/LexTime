@@ -84,6 +84,29 @@ export async function deleteWorkItem(id: string): Promise<void> {
   await db.workItems.delete(id)
 }
 
+export async function archiveWorkItem(workItemId: string): Promise<{ undo: () => Promise<void> }> {
+  await archiveWorkItemImpl(workItemId, true)
+  return {
+    undo: async () => {
+      await archiveWorkItemImpl(workItemId, false)
+    }
+  }
+}
+
+export async function unarchiveWorkItem(workItemId: string): Promise<{ undo: () => Promise<void> }> {
+  await archiveWorkItemImpl(workItemId, false)
+  return {
+    undo: async () => {
+      await archiveWorkItemImpl(workItemId, true)
+    }
+  }
+}
+
+async function archiveWorkItemImpl(workItemId: string, archived: boolean): Promise<void> {
+  const now = Date.now()
+  await db.workItems.update(workItemId, { archived, updatedAt: now })
+}
+
 function normalizeTags(tags: string[]): string[] {
   const cleaned = tags
     .map((tag) => tag.trim())
