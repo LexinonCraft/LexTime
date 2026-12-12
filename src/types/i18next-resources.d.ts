@@ -39,6 +39,7 @@ export default interface Resources {
       "minutesAgo": "{{time}}m ago",
       "ok": "OK",
       "thisWill": "This will:",
+      "tracked": "tracked {{time}}",
       "unarchive": "Un-archive",
       "undo": "Undo",
       "updatedAt": "updated {{time}}"

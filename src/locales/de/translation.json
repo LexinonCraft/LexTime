@@ -37,6 +37,7 @@
     "minutesAgo": "vor {{time}} Minuten",
     "ok": "OK",
     "thisWill": "Dies wird:",
+    "tracked": "{{time}} aufgezeichnet",
     "unarchive": "Wiederherstellen",
     "undo": "Rückgängig",
     "updatedAt": "aktualisiert {{time}}"

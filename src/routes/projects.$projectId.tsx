@@ -23,12 +23,13 @@ import { listSubItems, updateWorkItem } from "@/data/repositories/workItemsRepos
 import { useActivityActions } from "@/hooks/useActivities"
 import useActivityStatus from "@/hooks/useActivityStatus"
 import useBack from "@/hooks/useBack"
+import useElapsedTime from "@/hooks/useElapsedTime"
 import { useNow } from "@/hooks/useNow"
 import useOnScreen from "@/hooks/useOnScreen"
 import { useWorkItem } from "@/hooks/useWorkItems"
 import TitleBarLayout from "@/layouts/TitleBarLayout"
 import { CreateWorkItemModal, DeleteActivityConfirmationModal, DeleteWorkItemConfirmationModal, EditWorkItemModal, WorkItemNotFoundModal } from "@/lib/modals"
-import { formatRelativeTime } from "@/lib/time"
+import { formatDuration } from "@/lib/time"
 import { cn } from "@/lib/utils"
 import { getFirstAncestors, statusTranslation } from "@/lib/workItems"
 import { statusBackgroundColor,statusTextColor } from "@/lib/workItems"
@@ -411,6 +412,7 @@ function ActivityCard({ activity }: { activity: Activity }) {
   const { showToast } = useToast()
   const now = useNow()
   const activityState = useActivityStatus(activity.id)
+  const elapsedTime = useElapsedTime(activity.id)
 
   return (
     <Card>
@@ -421,7 +423,12 @@ function ActivityCard({ activity }: { activity: Activity }) {
           className="absolute inset-0 z-0"
         />
         <CardTitle>{activity.title.length > 0 ? activity.title : t($ => $.workItem.detailsView.untitledActivity)}</CardTitle>
-        <CardDescription>{t($ => $.generic.updatedAt, { time: formatRelativeTime(activity.updatedAt, now, t) })}</CardDescription>
+        <CardDescription>
+          <TagList>
+            {activity.tags.map(tag => <Hashtag key={tag} tag={tag} />)}
+          </TagList>
+          {elapsedTime !== null && t($ => $.generic.tracked, { time: formatDuration(elapsedTime) })}
+        </CardDescription>
         <CardAction className="z-10">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
