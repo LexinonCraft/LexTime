@@ -9,6 +9,10 @@ import { VitePWA } from 'vite-plugin-pwa'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
+    tanstackRouter({
+      target: 'react',
+      autoCodeSplitting: true
+    }),
     react(),
     VitePWA({
       injectRegister: 'auto',
@@ -45,9 +49,6 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         maximumFileSizeToCacheInBytes: 20000000
       },
-    }),
-    tanstackRouter({
-      target: 'react'
     }),
     basicSsl({
       name: 'PWA Test'

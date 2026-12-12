@@ -6,7 +6,6 @@ export interface WorkItem {
   description: string
   status: WorkItemStatus | null
   tags: string[]
-  allowActivities: boolean
   parentId: string | null
   createdAt: number
   updatedAt: number

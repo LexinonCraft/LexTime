@@ -30,12 +30,12 @@ import useBack from "@/hooks/useBack"
 import useElapsedTime from "@/hooks/useElapsedTime"
 import { useNow } from "@/hooks/useNow"
 import useOnScreen from "@/hooks/useOnScreen"
-import { useWorkItems } from "@/hooks/useWorkItems"
+import { useWorkItemActions, useWorkItems } from "@/hooks/useWorkItems"
 import TitleBarLayout from "@/layouts/TitleBarLayout"
 import { formatSessionDay, formatSessionEnd, formatSessionTime, groupSessionsByStartDay } from "@/lib/sessions"
 import { formatDuration, formatRelativeTime, toDateTimeLocalValue } from "@/lib/time"
 import { cn } from "@/lib/utils"
-import { getPath } from "@/lib/workItems"
+import { getPath, statusBackgroundColor, statusTextColor, statusTranslation } from "@/lib/workItems"
 import { router } from "@/main"
 import type { Activity, ActivitySession, WorkItem } from "@/types/domain"
 
@@ -193,6 +193,16 @@ function ActivityHeader({ activityRow, linkedItem, handleUnarchiveActivity, titl
 function LinkedItem({ activityRow, linkedItem }: { activityRow: ActivityWithSessions, linkedItem: WorkItem }) {
   const items = useWorkItems()
   const { t } = useTranslation()
+  const { showToast } = useToast()
+  const { updateWorkItem } = useWorkItemActions()
+
+  async function handleMarkAsDone() {
+    await updateWorkItem(linkedItem.id, { status: "done" })
+    showToast(t($ => $.workItem.toast.markedAsDone), { buttonLabel: t($ => $.generic.undo), onButtonClick: async () => {
+      await updateWorkItem(linkedItem.id, { status: "in_progress" })
+      showToast(t($ => $.workItem.toast.updated))
+    }, })
+  }
 
   return (<>
     <h2 className="text-base font-semibold -mb-2.5">{t($ => $.activity.detailsView.relatedItemLabel)}</h2>
@@ -202,17 +212,28 @@ function LinkedItem({ activityRow, linkedItem }: { activityRow: ActivityWithSess
           <CardDescription>{getPath(items, activityRow.activity.workItemId)}</CardDescription>
           <CardTitle>{linkedItem?.title}</CardTitle>
           <TagList>
-            <StatusTag status="In progress" textColor="text-yellow-800" backgroundColor="bg-yellow-100" />
+            {linkedItem.status && (
+              <StatusTag
+                status={statusTranslation(linkedItem.status, t)}
+                textColor={statusTextColor(linkedItem.status)}
+                backgroundColor={statusBackgroundColor(linkedItem.status)}
+              />
+            )}
+            {linkedItem.tags?.map((tag) => (
+              <Hashtag tag={tag} key={tag} />
+            ))}
           </TagList>
         </CardHeader>
       </Link>
       <CardContent>{linkedItem.description}</CardContent>
-      <CardFooter className="flex flex-row gap-2 items-stretch h-20">
-        <Button variant="default" className="flex-1 flex h-full [&_svg]:size-6!" onClick={() => window.alert("Not implemented yet!")}>
-          <CircleCheckBig />
-          <span>{t($ => $.workItem.card.markAsDone)}</span>
-        </Button>
-      </CardFooter>
+      {linkedItem.status == "in_progress" && (
+        <CardFooter className="flex flex-row gap-2 items-stretch h-20">
+          <Button variant="default" className="flex-1 flex h-full [&_svg]:size-6!" onClick={handleMarkAsDone}>
+            <CircleCheckBig />
+            <span>{t($ => $.workItem.card.markAsDone)}</span>
+          </Button>
+        </CardFooter>
+      )}
     </Card>
   </>)
 }

@@ -1,4 +1,7 @@
-import type { WorkItem } from "@/types/domain"
+import type { TFunction } from "i18next"
+
+import { getWorkItemById } from "@/data/repositories/workItemsRepository"
+import type { WorkItem, WorkItemStatus } from "@/types/domain"
 
 export interface WorkItemTreeNode {
   item: WorkItem
@@ -142,4 +145,60 @@ function countDescendants(byParent: Map<string | null, WorkItem[]>, parentId: st
   const children = byParent.get(parentId) ?? []
 
   return children.reduce((count, child) => count + 1 + countDescendants(byParent, child.id), 0)
+}
+
+export function statusTranslation(status: WorkItemStatus, t: TFunction): string {
+  switch (status) {
+  case "todo":
+    return t($ => $.workItem.status.todo)
+  case "in_progress":
+    return t($ => $.workItem.status.in_progress)
+  case "done":
+    return t($ => $.workItem.status.done)
+  }
+}
+
+export function statusBackgroundColor(status: WorkItemStatus): string {
+  switch (status) {
+  case "todo":
+    return "bg-red-100"
+  case "in_progress":
+    return "bg-yellow-100"
+  case "done":
+    return "bg-green-100"
+  }
+}
+
+export function statusTextColor(status: WorkItemStatus): string {
+  switch (status) {
+  case "todo":
+    return "text-red-800"
+  case "in_progress":
+    return "text-yellow-800"
+  case "done":
+    return "text-green-800"
+  }
+}
+
+export const workItemStatuses: WorkItemStatus[] = ["todo", "in_progress", "done"]
+
+export async function getFirstAncestors(item: WorkItem, n: number): Promise<{ ancestors: WorkItem[], truncated: boolean }> {
+  if (n > 0) {
+    if (item.parentId !== null) {
+      const parent = await getWorkItemById(item.parentId)
+      if (!parent) {
+        return { ancestors: [], truncated: false }
+      }
+
+      const result = await getFirstAncestors(parent, n - 1)
+      return {
+        ancestors: [parent, ...result.ancestors],
+        truncated: result.truncated
+      }
+    } else {
+      return { ancestors: [], truncated: false }
+    }
+  } else {
+    return { ancestors: [], truncated: item.parentId !== null }
+  }
 }
