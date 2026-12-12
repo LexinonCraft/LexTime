@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import NiceModal from "@ebay/nice-modal-react"
-import { createFileRoute, Link } from "@tanstack/react-router"
+import { createFileRoute, Link, type SearchSchemaInput } from "@tanstack/react-router"
 import { useLiveQuery } from "dexie-react-hooks"
 import { Archive, ChevronLeft, CircleCheckBig, CircleEllipsis, Ellipsis, ListChecks, Pause, Pencil, Plus, Save, StepForward } from "lucide-react"
 import { Trash2 } from "lucide-react"
@@ -38,15 +38,18 @@ import type { Activity, WorkItem } from "@/types/domain"
 
 export const Route = createFileRoute("/projects/$projectId")({
   component: RouteComponent,
-  remountDeps: ({ params }) => ({ projectId: params.projectId })
+  remountDeps: ({ params }) => ({ projectId: params.projectId }),
+  validateSearch: (search: { tab?: string } & SearchSchemaInput) => ({ tab: search?.tab })
 })
 
 function RouteComponent() {
   const { projectId } = Route.useParams()
+  const { tab } = Route.useSearch()
   const { loading, item: workItem } = useWorkItem(projectId)
   const [titleVisible, titleMounted, titleRef] = useOnScreen()
 
   const back = useBack("/projects")
+  const navigate = Route.useNavigate()
 
   const { t } = useTranslation()
   const { showToast } = useToast()
@@ -132,7 +135,7 @@ function RouteComponent() {
     }>
       <div className="p-3 flex flex-col gap-3 h-full">
         <WorkItemHeader workItem={workItem} titleRef={titleRef} ancestorsData={ancestorsData} handleUnarchiveWorkItem={handleUnarchiveWorkItem} />
-        <Tabs defaultValue="activities">
+        <Tabs defaultValue={tab ?? "activities"} onValueChange={value => navigate({ search: { tab: value }, replace: true })}>
           <TabsList variant="line" className="w-full">
             <TabsTrigger value="activities">{t($ => $.workItem.detailsView.activitiesLabel)}</TabsTrigger>
             <TabsTrigger value="subItems">{t($ => $.workItem.detailsView.subItemsLabel)}</TabsTrigger>
