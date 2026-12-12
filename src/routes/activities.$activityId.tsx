@@ -246,6 +246,7 @@ function Sessions({ activityRow }: { activityRow: ActivityWithSessions }) {
   const { showToast } = useToast()
 
   const now = useNow()
+  const { t } = useTranslation()
 
   const violatingSessionsIds = useLiveQuery(() => getSessionIntegrityViolations(activityRow.activity.id, now), [activityRow.activity.id], new Set())
 
@@ -268,7 +269,7 @@ function Sessions({ activityRow }: { activityRow: ActivityWithSessions }) {
     setSelectedSessionIds([])
     setSelectionMode(false)
     await deleteActivitySessions(activityRow.activity.id, sessionIds)
-    showToast(sessionIds.length === 1 ? "Session deleted" : "Sessions deleted")
+    showToast(sessionIds.length === 1 ? t($ => $.activity.toast.sessionDeleted) : t($ => $.activity.toast.sessionsDeleted))
   }
 
   const toggleSessionSelection = (sessionId: string) => {
@@ -281,18 +282,18 @@ function Sessions({ activityRow }: { activityRow: ActivityWithSessions }) {
     <section className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-base font-semibold">Sessions</h2>
-          <p className="text-sm text-muted-foreground">{activityRow.sessions.length} recorded</p>
+          <h2 className="text-base font-semibold">{t($ => $.activity.detailsView.sessions)}</h2>
+          <p className="text-sm text-muted-foreground">{t($ => $.activity.detailsView.sessionsRecorded, { count: activityRow.sessions.length })}</p>
         </div>
         <div className="flex items-center gap-2">
           {selectionMode && (
             <>
-              <span className="text-sm text-muted-foreground">{selectedSessionIds.length} selected</span>
+              <span className="text-sm text-muted-foreground">{t($ => $.activity.detailsView.sessionsSelected, { count: selectedSessionIds.length })}</span>
               <Button
                 variant="destructive"
                 size="icon"
-                aria-label="Delete selected sessions"
-                title="Delete selected sessions"
+                aria-label={t($ => $.activity.detailsView.deleteSelectedSessions)}
+                title={t($ => $.activity.detailsView.deleteSelectedSessions)}
                 disabled={selectedSessionIds.length === 0}
                 onClick={() => void removeSessions(selectedSessionIds)}
               >
@@ -301,11 +302,11 @@ function Sessions({ activityRow }: { activityRow: ActivityWithSessions }) {
             </>
           )}
           <Button variant="outline" onClick={toggleSelectionMode}>
-            {selectionMode ? "Done" : "Select"}
+            {selectionMode ? t($ => $.activity.detailsView.doneSelectSessions) : t($ => $.activity.detailsView.selectSessions)}
           </Button>
           <Button variant="default" onClick={() => openSessionEditor()}>
             <Plus />
-            <span>Add session</span>
+            <span>{t($ => $.activity.detailsView.addSession)}</span>
           </Button>
         </div>
       </div>
@@ -315,13 +316,13 @@ function Sessions({ activityRow }: { activityRow: ActivityWithSessions }) {
             <TriangleExclamationPoint />
           </ItemMedia>
           <ItemContent>
-            <ItemTitle>Session integrity violations</ItemTitle>
-            <ItemDescription>Every session marked with a warning icon is overlapping with the next session or has invalid start/end times.</ItemDescription>
+            <ItemTitle>{t($ => $.activity.detailsView.sessionIntegrityViolations)}</ItemTitle>
+            <ItemDescription>{t($ => $.activity.detailsView.sessionIntegrityViolationsDescription)}</ItemDescription>
           </ItemContent>
         </Item>
       )}
       {sessionGroups.length === 0 ? (
-        <p className="py-6 text-center text-sm text-muted-foreground">No sessions recorded yet.</p>
+        <p className="py-6 text-center text-sm text-muted-foreground">{t($ => $.activity.detailsView.noSessionsRecorded)}</p>
       ) : sessionGroups.map((group) => (
         <div key={group.dayKey} className="space-y-2">
           <h3 className="border-b pb-1 text-sm font-medium">{formatSessionDay(group.timestamp, now)}</h3>
@@ -354,6 +355,7 @@ function SessionCard({ session, selectionMode, selectedSessionIds, toggleSession
   warning: boolean
 }) {
   const now = useNow()
+  const { t } = useTranslation()
 
   return (
     <Card key={session.id}>
@@ -382,26 +384,26 @@ function SessionCard({ session, selectionMode, selectedSessionIds, toggleSession
             <DropdownMenuContent align="end">
               <DropdownMenuItem onSelect={() => openSessionEditor(session)}>
                 <Pencil />
-                Edit session
+                {t($ => $.activity.detailsView.editSession)}
               </DropdownMenuItem>
               <DropdownMenuItem variant="destructive" onSelect={() => void removeSessions([session.id])}>
                 <Trash2 />
-                Delete session
+                {t($ => $.activity.detailsView.deleteSession)}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </CardAction>
       </CardHeader>
       <CardContent className="grid grid-cols-3 gap-3">
-        <SessionTime label="Start" value={formatSessionTime(session.startAt)} />
+        <SessionTime label={t($ => $.activity.detailsView.sessionStartShort)} value={formatSessionTime(session.startAt)} />
         <SessionTime
-          label="End"
+          label={t($ => $.activity.detailsView.sessionEndShort)}
           value={session.endAt === null
-            ? "In progress"
+            ? t($ => $.activity.detailsView.sessionInProgress)
             : formatSessionEnd(session.startAt, session.endAt)}
         />
         <SessionTime
-          label="Duration"
+          label={t($ => $.activity.detailsView.sessionDuration)}
           value={formatDuration((session.endAt ?? now) - session.startAt)}
         />
       </CardContent>
@@ -545,6 +547,7 @@ const SessionEditorModal = NiceModal.create(({
   const endAt = form.watch("endAt")
 
   const now = useNow()
+  const { t } = useTranslation()
   const liveSessionIntegrity = useLiveQuery(() => checkSessionIntegrity({ sessionId: session && session.id, activityId: activityId, startAt: new Date(startAt).getTime(), endAt: endAt ? new Date(endAt).getTime() : undefined }, now), [session, startAt, endAt])
   const [sessionIntegrity, setSessionIntegrity] = useState(liveSessionIntegrity)
   useEffect(() => {
@@ -558,7 +561,7 @@ const SessionEditorModal = NiceModal.create(({
       height="medium"
       show={visible}
     >
-      <TitleBarLayout titleBarContent={<DefaultTitleBarContent title={session ? "Edit session" : "New session"} leftIcons={
+      <TitleBarLayout titleBarContent={<DefaultTitleBarContent title={session ? t($ => $.activity.detailsView.editSession) : t($ => $.activity.detailsView.newSession)} leftIcons={
         <Button variant="ghost" aria-label="Close" className="[&_svg]:size-6! text-primary" onClick={close}>
           <X />
         </Button>
@@ -571,18 +574,18 @@ const SessionEditorModal = NiceModal.create(({
           <form id="activity-session-form" onSubmit={(e) => { e.preventDefault(); saveSession(); }}>
             <FieldGroup>
               <Field>
-                <FieldLabel htmlFor="session-start">Start time</FieldLabel>
+                <FieldLabel htmlFor="session-start">{t($ => $.activity.detailsView.sessionStart)}</FieldLabel>
                 <Input id="session-start" type="datetime-local" required {...form.register("startAt")} />
               </Field>
               <Field>
-                <FieldLabel htmlFor="session-end">End time</FieldLabel>
+                <FieldLabel htmlFor="session-end">{t($ => $.activity.detailsView.sessionEnd)}</FieldLabel>
                 <InputGroup>
                   <InputGroupInput id="session-end" type="datetime-local" {...form.register("endAt")} />
                   <InputGroupButton onClick={() => form.setValue("endAt", "")}>
                     <CircleX className={endAt !== "" ? "text-primary" : "text-muted-foreground"} />
                   </InputGroupButton>
                 </InputGroup>
-                <FieldDescription>Leave blank for a session that is still running.</FieldDescription>
+                <FieldDescription>{t($ => $.activity.detailsView.sessionEndDescription)}</FieldDescription>
               </Field>
             </FieldGroup>
           </form>
@@ -592,8 +595,8 @@ const SessionEditorModal = NiceModal.create(({
                 <TriangleExclamationPoint />
               </ItemMedia>
               <ItemContent>
-                <ItemTitle>Overlapping sessions</ItemTitle>
-                <ItemDescription>This session overlaps with a session that starts at {new Date(sessionIntegrity.overlappingSession.start).toLocaleString()} and {sessionIntegrity.overlappingSession.end ? `ends at ${new Date(sessionIntegrity.overlappingSession.end).toLocaleString()}` : "is still running"}.</ItemDescription>
+                <ItemTitle>{t($ => $.activity.detailsView.overlappingSessions)}</ItemTitle>
+                <ItemDescription>{sessionIntegrity.overlappingSession.end ? t($ => $.activity.detailsView.overlappingSessionsDescription, { start: new Date(sessionIntegrity.overlappingSession.start).toLocaleString(), end: new Date(sessionIntegrity.overlappingSession.end).toLocaleString() }) : t($ => $.activity.detailsView.overlappingSessionsDescriptionRunning, { start: new Date(sessionIntegrity.overlappingSession.start).toLocaleString() })}</ItemDescription>
               </ItemContent>
             </Item>
           )}
@@ -603,10 +606,10 @@ const SessionEditorModal = NiceModal.create(({
                 <TriangleExclamationPoint />
               </ItemMedia>
               <ItemContent>
-                <ItemTitle>Invalid session timing</ItemTitle>
+                <ItemTitle>{t($ => $.activity.detailsView.invalidSessionTiming)}</ItemTitle>
                 <ItemDescription>
-                  {sessionIntegrity.startEndOrder === "end_before_start" && "The end time is before the start time."}
-                  {sessionIntegrity.startEndOrder === "now_before_start" && "The session is running and the start time is in the future."}
+                  {sessionIntegrity.startEndOrder === "end_before_start" && t($ => $.activity.detailsView.endBeforeStart)}
+                  {sessionIntegrity.startEndOrder === "now_before_start" && t($ => $.activity.detailsView.nowBeforeStart)}
                 </ItemDescription>
               </ItemContent>
             </Item>

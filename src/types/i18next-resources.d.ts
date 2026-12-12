@@ -3,9 +3,37 @@ export default interface Resources {
   "translation": {
     "activity": {
       "detailsView": {
+        "addSession": "Add session",
         "archivedNotice": "This activity has been archived.",
+        "deleteSelectedSessions": "Delete selected sessions",
+        "deleteSession": "Delete session",
+        "doneSelectSessions": "Done",
+        "editSession": "Edit session",
+        "endBeforeStart": "The end time is before the start time.",
+        "invalidSessionTiming": "Invalid session timing",
+        "newSession": "New session",
+        "noSessionsRecorded": "No sessions recorded",
         "notFound": "Activity not found",
-        "relatedItemLabel": "Related work item"
+        "nowBeforeStart": "The current time is before the start time.",
+        "overlappingSessions": "Overlapping sessions",
+        "overlappingSessionsDescription": "This session overlaps with a session that starts at {{start}} and ends at {{end}}.",
+        "overlappingSessionsDescriptionRunning": "This session overlaps with a session that starts at {{start}} and is still running.",
+        "relatedItemLabel": "Related work item",
+        "selectSessions": "Select",
+        "sessionDuration": "Duration",
+        "sessionEnd": "End time",
+        "sessionEndDescription": "Leave blank for a session that is still running.",
+        "sessionEndShort": "End",
+        "sessionInProgress": "In progress",
+        "sessionIntegrityViolations": "Session integrity violations",
+        "sessionIntegrityViolationsDescription": "Every session marked with a warning icon is overlapping with the next session or has invalid start/end times.",
+        "sessionStart": "Start time",
+        "sessionStartShort": "Start",
+        "sessions": "Sessions",
+        "sessionsRecorded_one": "1 session recorded",
+        "sessionsRecorded_other": "{{count}} sessions recorded",
+        "sessionsSelected_one": "1 session selected",
+        "sessionsSelected_other": "{{count}} sessions selected"
       },
       "editor": {
         "activityTitleDescription": "Optional title for the activity",
@@ -20,6 +48,8 @@ export default interface Resources {
       "toast": {
         "archived": "Activity archived",
         "deleted": "Activity deleted",
+        "sessionDeleted": "Session deleted",
+        "sessionsDeleted": "Sessions deleted",
         "started": "Activity started",
         "stopped": "Activity stopped",
         "unarchived": "Activity unarchived",

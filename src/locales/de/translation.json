@@ -1,9 +1,37 @@
 {
   "activity": {
     "detailsView": {
+      "addSession": "Sitzung hinzufügen",
       "archivedNotice": "Diese Aktivität wurde archiviert.",
+      "deleteSelectedSessions": "Ausgewählte Sitzungen löschen",
+      "deleteSession": "Sitzung löschen",
+      "doneSelectSessions": "Fertig",
+      "editSession": "Sitzung bearbeiten",
+      "endBeforeStart": "Die Endzeit liegt vor der Startzeit.",
+      "invalidSessionTiming": "Ungültiger Sitzungsstart- und -endzeitpunkt",
+      "newSession": "Neue Sitzung",
+      "noSessionsRecorded": "Keine Sitzungen aufgezeichnet",
       "notFound": "Aktivität nicht gefunden",
-      "relatedItemLabel": "Verbundenes Work-Item"
+      "nowBeforeStart": "Die aktuelle Zeit liegt vor der Startzeit.",
+      "overlappingSessions": "Überlappende Sitzungen",
+      "overlappingSessionsDescription": "Diese Sitzung überlappt mit einer Sitzung, die um {{start}} beginnt und um {{end}} endet.",
+      "overlappingSessionsDescriptionRunning": "Diese Sitzung überlappt mit einer Sitzung, die um {{start}} beginnt und noch läuft.",
+      "relatedItemLabel": "Verbundenes Work-Item",
+      "selectSessions": "Auswählen",
+      "sessionDuration": "Dauer",
+      "sessionEnd": "Endzeitpunkt",
+      "sessionEndDescription": "Leer lassen für eine Sitzung, die noch läuft.",
+      "sessionEndShort": "Ende",
+      "sessionInProgress": "Läuft",
+      "sessionIntegrityViolations": "Integrität der Sitzungen ist verletzt",
+      "sessionIntegrityViolationsDescription": "Jede Sitzung, die mit einem Warnsymbol markiert ist, überlappt mit der nächsten Sitzung oder hat ungültige Start-/Endzeiten.",
+      "sessions": "Sitzungen",
+      "sessionsRecorded_one": "1 Sitzung aufgezeichnet",
+      "sessionsRecorded_other": "{{count}} Sitzungen aufgezeichnet",
+      "sessionsSelected_one": "1 Sitzung ausgewählt",
+      "sessionsSelected_other": "{{count}} Sitzungen ausgewählt",
+      "sessionStart": "Startzeitpunkt",
+      "sessionStartShort": "Start"
     },
     "editor": {
       "activityTitleDescription": "Optionaler Titel für die Aktivität",
@@ -18,6 +46,8 @@
     "toast": {
       "archived": "Aktivität archiviert",
       "deleted": "Aktivität gelöscht",
+      "sessionDeleted": "Sitzung gelöscht",
+      "sessionsDeleted": "Sitzungen gelöscht",
       "started": "Aktivität gestartet",
       "stopped": "Aktivität gestoppt",
       "unarchived": "Aktivität wiederhergestellt",
