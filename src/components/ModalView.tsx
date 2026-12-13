@@ -2,7 +2,7 @@ import { useEffect,useState } from "react"
 import type { NiceModalHandler } from "@ebay/nice-modal-react"
 import type { VariantProps } from "class-variance-authority"
 
-import useScrollPosition from "@/hooks/useScrollPosition"
+import { useLocalScrollPosition } from "@/hooks/useScrollPosition"
 import { cn } from "@/lib/utils"
 
 import DefaultTitleBarContent from "./DefaultTitleBarContent"
@@ -30,7 +30,7 @@ export default function ModalView({ children, height, show, showTitleBar, title,
     return () => cancelAnimationFrame(id)
   }, [show])
 
-  const [scrollPosition, scrollRef] = useScrollPosition()
+  const [scrollPosition, scrollRef] = useLocalScrollPosition()
 
   return <>
     <div className={cn(

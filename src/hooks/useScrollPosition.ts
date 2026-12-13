@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
-export default function useScrollPosition(): [number, React.Ref<HTMLElement>] {
+export function useLocalScrollPosition(): [number, React.Ref<HTMLElement>] {
   const [scrollPosition, setScrollPosition] = useState(0)
 
   const [finalizer, setFinalizer] = useState<(() => void) | null>(null)
@@ -22,4 +22,16 @@ export default function useScrollPosition(): [number, React.Ref<HTMLElement>] {
   }, [])
 
   return [scrollPosition, ref]
+}
+
+export function useGlobalScrollPosition(): number {
+  const [scrollPosition, setScrollPosition] = useState(0)
+
+  useEffect(() => {
+    const listener = () => setScrollPosition(window.scrollY)
+    window.addEventListener("scroll", listener)
+    return () => window.removeEventListener("scroll", listener)
+  }, [])
+
+  return scrollPosition
 }
