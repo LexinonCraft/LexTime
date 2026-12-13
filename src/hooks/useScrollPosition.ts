@@ -1,19 +1,25 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
-export default function useScrollPosition() {
+export default function useScrollPosition(): [number, React.Ref<HTMLElement>] {
   const [scrollPosition, setScrollPosition] = useState(0)
 
+  const [finalizer, setFinalizer] = useState<(() => void) | null>(null)
+
   useEffect(() => {
-    const handleScroll = () => {
-      setScrollPosition(window.scrollY)
-    }
-
-    window.addEventListener("scroll", handleScroll)
-
     return () => {
-      window.removeEventListener("scroll", handleScroll)
+      finalizer?.()
+    }
+  }, [finalizer])
+
+  const ref = useCallback((node: HTMLElement | null) => {
+    if (node) {
+      const listener = () => setScrollPosition(node.scrollTop)
+      node.addEventListener("scroll", listener)
+      setFinalizer(() => () => node.removeEventListener("scroll", listener))
+    } else {
+      setFinalizer(null)
     }
   }, [])
 
-  return scrollPosition
+  return [scrollPosition, ref]
 }
