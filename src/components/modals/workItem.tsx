@@ -95,7 +95,7 @@ function EditWorkItemModalInternal({ ...props }: { action: "create", parentId?: 
 
   return (
     <ModalView height="medium" show={visible}>
-      <TitleBarLayout titleBarContent={<DefaultTitleBarContent title={modalTitleTranslation()} leftIcons={<>
+      <TitleBarLayout modal titleBarContent={<DefaultTitleBarContent title={modalTitleTranslation()} leftIcons={<>
         <Button variant="ghost" aria-label="Close" className="[&_svg]:size-6! text-primary" onClick={close}>
           <X />
         </Button>

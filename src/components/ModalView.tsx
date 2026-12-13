@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react"
+import { useEffect,useState } from "react"
 import type { NiceModalHandler } from "@ebay/nice-modal-react"
 import type { VariantProps } from "class-variance-authority"
 
+import { useLocalScrollPosition } from "@/hooks/useScrollPosition"
 import { cn } from "@/lib/utils"
 
 import DefaultTitleBarContent from "./DefaultTitleBarContent"
+import TitleBar from "./TitleBar"
 import { Button, type buttonVariants } from "./ui/button"
 
 export type ModalViewHeight = "small" | "medium" | "large" | "adaptive"
@@ -28,6 +30,8 @@ export default function ModalView({ children, height, show, showTitleBar, title,
     return () => cancelAnimationFrame(id)
   }, [show])
 
+  const [scrollPosition, scrollRef] = useLocalScrollPosition()
+
   return <>
     <div className={cn(
       "fixed inset-0 z-50 bg-black/50 transition-opacity duration-300 ease-in-out",
@@ -39,8 +43,8 @@ export default function ModalView({ children, height, show, showTitleBar, title,
       animatedShow ? "translate-y-0" : "translate-y-full",
       height === "small" ? "h-3/8" : height === "medium" ? "h-11/16" : height === "large" ? "h-7/8" : "h-auto"
     )}>
-      {showTitleBar && <DefaultTitleBarContent title={title ?? ""} leftIcons={leftIcons} rightIcons={rightIcons} />}
-      <div className="overflow-scroll flex-1">
+      {showTitleBar && <TitleBar showBorder={scrollPosition > 0}><DefaultTitleBarContent title={title ?? ""} leftIcons={leftIcons} rightIcons={rightIcons} /></TitleBar>}
+      <div className="overflow-scroll flex-1" ref={scrollRef as React.Ref<HTMLDivElement>}>
         {children}
       </div>
     </div>

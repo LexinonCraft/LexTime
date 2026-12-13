@@ -446,7 +446,7 @@ const EditActivityModal = NiceModal.create(({ activity }: { activity: Activity }
 
   return (
     <ModalView height="medium" show={visible}>
-      <TitleBarLayout titleBarContent={<DefaultTitleBarContent title={t($ => $.activity.editor.modalTitle)} leftIcons={<>
+      <TitleBarLayout modal titleBarContent={<DefaultTitleBarContent title={t($ => $.activity.editor.modalTitle)} leftIcons={<>
         <Button variant="ghost" aria-label="Close" className="[&_svg]:size-6! text-primary" onClick={close}>
           <X />
         </Button>
@@ -561,7 +561,7 @@ const SessionEditorModal = NiceModal.create(({
       height="medium"
       show={visible}
     >
-      <TitleBarLayout titleBarContent={<DefaultTitleBarContent title={session ? t($ => $.activity.detailsView.editSession) : t($ => $.activity.detailsView.newSession)} leftIcons={
+      <TitleBarLayout modal titleBarContent={<DefaultTitleBarContent title={session ? t($ => $.activity.detailsView.editSession) : t($ => $.activity.detailsView.newSession)} leftIcons={
         <Button variant="ghost" aria-label="Close" className="[&_svg]:size-6! text-primary" onClick={close}>
           <X />
         </Button>
