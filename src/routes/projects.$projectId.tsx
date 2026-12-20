@@ -1,17 +1,16 @@
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import NiceModal from "@ebay/nice-modal-react"
-import { createFileRoute, Link, type SearchSchemaInput } from "@tanstack/react-router"
+import { createFileRoute, type SearchSchemaInput } from "@tanstack/react-router"
 import { useLiveQuery } from "dexie-react-hooks"
-import { Archive, ChevronLeft, CircleCheckBig, CircleEllipsis, Ellipsis, ListChecks, Pause, Pencil, Plus, Save, StepForward } from "lucide-react"
+import { Archive, ChevronLeft, CircleCheckBig, CircleEllipsis, Ellipsis, ListChecks, Pencil, Plus, Save, StepForward } from "lucide-react"
 import { Trash2 } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { useTranslation } from "react-i18next"
 
 import DefaultTitleBarContent from "@/components/DefaultTitleBarContent"
 import LoadingPage from "@/components/LoadingPage"
-import { Hashtag, StatusTag, TagList } from "@/components/Tag"
 import { Button } from "@/components/ui/button"
-import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardAction, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem,DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@/components/ui/empty"
 import { Field, FieldGroup } from "@/components/ui/field"
@@ -19,21 +18,17 @@ import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useToast } from "@/components/ui/toast"
+import { ActivityCardBase, ActivityCardElapsedTime, ActivityControls } from "@/components/widgets/activity"
+import { WorkItemCardBase } from "@/components/widgets/workItem"
 import { createActivity, listActivitiesForWorkItem } from "@/data/repositories/activitiesRepository"
 import { archiveWorkItem, listSubItems, unarchiveWorkItem, updateWorkItem } from "@/data/repositories/workItemsRepository"
-import { useActivityActions } from "@/hooks/useActivities"
 import useActivityStatus from "@/hooks/useActivityStatus"
 import useBack from "@/hooks/useBack"
-import useElapsedTime from "@/hooks/useElapsedTime"
-import { useNow } from "@/hooks/useNow"
 import useOnScreen from "@/hooks/useOnScreen"
 import { useWorkItem } from "@/hooks/useWorkItems"
 import TitleBarLayout from "@/layouts/TitleBarLayout"
 import { CreateWorkItemModal, DeleteActivityConfirmationModal, DeleteWorkItemConfirmationModal, EditWorkItemModal, WorkItemNotFoundModal } from "@/lib/modals"
-import { formatDuration } from "@/lib/time"
-import { cn } from "@/lib/utils"
-import { getFirstAncestors, statusTranslation } from "@/lib/workItems"
-import { statusBackgroundColor,statusTextColor } from "@/lib/workItems"
+import { getFirstAncestors } from "@/lib/workItems"
 import type { Activity, WorkItem } from "@/types/domain"
 
 export const Route = createFileRoute("/projects/$projectId")({
@@ -156,10 +151,6 @@ function WorkItemHeader({ workItem, titleRef, ancestorsData, handleUnarchiveWork
   const { t } = useTranslation()
   const { showToast } = useToast()
 
-  const descriptionLines = useMemo(() => {
-    return workItem.description?.split(/\r?\n/) || []
-  }, [workItem.description])
-
   async function handleTransitionFromTodo() {
     await updateWorkItem(workItem.id, { status: "in_progress" })
     await createActivity({ workItemId: workItem.id, startNow: true })
@@ -215,49 +206,14 @@ function WorkItemHeader({ workItem, titleRef, ancestorsData, handleUnarchiveWork
 
   return (
     <section className="space-y-3">
-      <Card>
-        <CardHeader>
-          {ancestorsData.ancestors.length > 0 && (
-            <CardDescription>
-              {ancestorsData.truncated && <span>... / </span>}
-              {ancestorsData.ancestors.toReversed().map((ancestor) => (
-                <span key={ancestor.id}>
-                  <Link to="/projects/$projectId" params={{ projectId: ancestor.id }} className="underline">{ancestor.title}</Link>
-                  {" / "}
-                </span>
-              ))}
-            </CardDescription>
-          )}
-          <CardTitle ref={titleRef as React.RefObject<HTMLDivElement>}>{workItem?.title}</CardTitle>
-          <TagList>
-            {workItem.status && (
-              <StatusTag
-                status={statusTranslation(workItem.status, t)}
-                textColor={statusTextColor(workItem.status)}
-                backgroundColor={statusBackgroundColor(workItem.status)}
-              />
-            )}
-            {workItem.tags?.map((tag) => (
-              <Hashtag tag={tag} key={tag} />
-            ))}
-          </TagList>
-          <CardAction>
-            <Button variant="secondary" onClick={() => NiceModal.show(EditWorkItemModal, { workItem })}><Pencil className="text-primary" /></Button>
-          </CardAction>
-        </CardHeader>
-        {workItem.description && (
-          <CardContent>
-            {descriptionLines.map((line, index) => (
-              <p key={index}>{line}</p>
-            ))}
-          </CardContent>
-        )}
-        {shouldShowCardFooter() && (
-          <CardFooter>
-            {cardFooterContent()}
-          </CardFooter>
-        )}
-      </Card>
+      <WorkItemCardBase
+        workItem={workItem}
+        titleRef={titleRef}
+        ancestorsData={ancestorsData}
+        action={<CardAction><Button variant="secondary" onClick={() => NiceModal.show(EditWorkItemModal, { workItem })}><Pencil className="text-primary" /></Button></CardAction>}
+        fullDescription
+        footer={shouldShowCardFooter() && <CardFooter>{cardFooterContent()}</CardFooter>}
+      />
     </section>
   )
 }
@@ -321,22 +277,9 @@ function SubItemCard({ subItem }: { subItem: WorkItem }) {
   const { t } = useTranslation()
 
   return (
-    <Card size="sm" className="relative">
-      <Link to="/projects/$projectId" params={{ projectId: subItem.id }} className="absolute inset-0 z-0" />
-      <CardHeader>
-        <CardTitle>{subItem.title}</CardTitle>
-        <TagList>
-          {subItem.status && (
-            <StatusTag
-              status={statusTranslation(subItem.status, t)}
-              textColor={statusTextColor(subItem.status)}
-              backgroundColor={statusBackgroundColor(subItem.status)}
-            />
-          )}
-          {subItem.tags?.map((tag) => (
-            <Hashtag tag={tag} key={tag} />
-          ))}
-        </TagList>
+    <WorkItemCardBase
+      workItem={subItem}
+      action={
         <CardAction className="z-10">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -356,13 +299,10 @@ function SubItemCard({ subItem }: { subItem: WorkItem }) {
             </DropdownMenuContent>
           </DropdownMenu>
         </CardAction>
-      </CardHeader>
-      {subItem.description && (
-        <CardContent>
-          <p className="line-clamp-2">{subItem.description}</p>
-        </CardContent>
-      )}
-    </Card>
+      }
+      link
+      size="sm"
+    />
   )
 }
 
@@ -456,28 +396,13 @@ function NewActivityCard({ workItem, first, onActivityCreated }: { workItem: Wor
 }
 
 function ActivityCard({ activity }: { activity: Activity }) {
-  const { startActivity, stopActivity } = useActivityActions()
   const { t } = useTranslation()
-  const { showToast } = useToast()
-  const now = useNow()
   const activityState = useActivityStatus(activity.id)
-  const elapsedTime = useElapsedTime(activity.id)
 
   return (
-    <Card>
-      <CardHeader className="relative">
-        <Link
-          to="/activities/$activityId"
-          params={{ activityId: activity.id }}
-          className="absolute inset-0 z-0"
-        />
-        <CardTitle>{activity.title.length > 0 ? activity.title : t($ => $.workItem.detailsView.untitledActivity)}</CardTitle>
-        <CardDescription>
-          <TagList>
-            {activity.tags.map(tag => <Hashtag key={tag} tag={tag} />)}
-          </TagList>
-          {elapsedTime !== null && t($ => $.generic.tracked, { time: formatDuration(elapsedTime) })}
-        </CardDescription>
+    <ActivityCardBase
+      activity={activity}
+      action={
         <CardAction className="z-10">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -491,33 +416,12 @@ function ActivityCard({ activity }: { activity: Activity }) {
             </DropdownMenuContent>
           </DropdownMenu>
         </CardAction>
-      </CardHeader>
-      <CardFooter className="flex flex-row gap-2 items-stretch">
-        {activity.archived ? (
-          <p className="italic">
-            {t($ => $.activity.detailsView.archivedNotice)}
-          </p>
-        ) : (<>
-          <Button variant="default" className={cn(
-            "flex-1 flex h-14 [&_svg]:size-6!",
-            activityState == "not_running" ? "text-green-800 bg-green-200" : "text-black bg-gray-200"
-          )} disabled={activityState === "running"} onClick={async () => {
-            await startActivity(activity.id, now)
-            showToast(t($ => $.activity.toast.started))
-          }}>
-            <StepForward />
-          </Button>
-          <Button variant="secondary" className={cn(
-            "flex-1 flex h-14 [&_svg]:size-6!",
-            activityState == "running" ? "text-orange-800 bg-orange-200" : "text-black bg-gray-200"
-          )} disabled={activityState !== "running"} onClick={async () => {
-            await stopActivity(activity.id, now)
-            showToast(t($ => $.activity.toast.stopped))
-          }}>
-            <Pause />
-          </Button>
-        </>)}
-      </CardFooter>
-    </Card>
+      }
+      description={<ActivityCardElapsedTime activity={activity} />}
+      footer={!activity.archived && (
+        <ActivityControls activity={activity} activityState={activityState} />
+      )}
+      link
+    />
   )
 }
