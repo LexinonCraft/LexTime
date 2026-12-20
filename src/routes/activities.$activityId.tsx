@@ -1,15 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import NiceModal from "@ebay/nice-modal-react"
-import { createFileRoute, Link } from "@tanstack/react-router"
+import { createFileRoute } from "@tanstack/react-router"
 import { useLiveQuery } from "dexie-react-hooks"
-import { Archive, ChevronLeft, CircleCheckBig, CircleEllipsis, Ellipsis, Pause, Pencil, Plus, StepForward, Trash2, TriangleExclamationPoint } from "lucide-react"
+import { Archive, ChevronLeft, CircleCheckBig, CircleEllipsis, Ellipsis, Pencil, Plus, Trash2, TriangleExclamationPoint } from "lucide-react"
 import { useTranslation } from "react-i18next"
 
 import DefaultTitleBarContent from "@/components/DefaultTitleBarContent"
 import LoadingPage from "@/components/LoadingPage"
-import { Hashtag, StatusTag, TagList } from "@/components/Tag"
 import { Button } from "@/components/ui/button"
-import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardAction, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,6 +17,8 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item"
 import { useToast } from "@/components/ui/toast"
+import { ActivityCardBase, ActivityControls } from "@/components/widgets/activity"
+import { WorkItemCardBase } from "@/components/widgets/workItem"
 import { archiveActivity, getSessionIntegrityViolations, unarchiveActivity } from "@/data/repositories/activitiesRepository"
 import { type ActivityWithSessions, useActivity, useActivityActions } from "@/hooks/useActivities"
 import useActivityStatus, { type ActivityState } from "@/hooks/useActivityStatus"
@@ -30,8 +31,7 @@ import TitleBarLayout from "@/layouts/TitleBarLayout"
 import { ActivityNotFoundModal, DeleteActivityConfirmationModal, DeleteSessionsConfirmationModal, EditActivityModal, SessionEditorModal } from "@/lib/modals"
 import { formatSessionDay, formatSessionEnd, formatSessionTime, groupSessionsByStartDay } from "@/lib/sessions"
 import { formatDuration, formatRelativeTime } from "@/lib/time"
-import { cn } from "@/lib/utils"
-import { getPath, statusBackgroundColor, statusTextColor, statusTranslation } from "@/lib/workItems"
+import { getFirstAncestors } from "@/lib/workItems"
 import type { ActivitySession, WorkItem } from "@/types/domain"
 
 export const Route = createFileRoute("/activities/$activityId")({
@@ -120,7 +120,7 @@ function RouteComponent() {
     <div className="p-3 flex flex-col gap-3">
       <ElapsedTime activityRow={activityRow} />
       <ActivityHeader activityRow={activityRow} linkedItem={linkedItem} handleUnarchiveActivity={handleUnarchiveActivity} titleRef={titleRef} activityState={activityState} />
-      {linkedItem && <LinkedItem activityRow={activityRow} linkedItem={linkedItem} />}
+      {linkedItem && <LinkedItem linkedItem={linkedItem} />}
       <Sessions activityRow={activityRow} />
     </div>
   </TitleBarLayout>
@@ -136,60 +136,41 @@ function ElapsedTime({ activityRow }: { activityRow: ActivityWithSessions }) {
 }
 
 function ActivityHeader({ activityRow, linkedItem, handleUnarchiveActivity, titleRef, activityState }: { activityRow: ActivityWithSessions, linkedItem?: WorkItem, handleUnarchiveActivity: () => void, titleRef: React.Ref<HTMLElement | null>, activityState?: ActivityState }) {
-  const now = useNow()
-  const { showToast } = useToast()
-  const { startActivity, stopActivity } = useActivityActions()
   const { t } = useTranslation()
-
+  const now = useNow()
+  
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle><span ref={titleRef}>{activityRow.activity.title || linkedItem?.title || "Untitled activity"}</span></CardTitle>
-        <CardDescription>
-          <TagList>
-            {activityRow.activity.tags.map(tag => <Hashtag key={tag} tag={tag} />)}
-          </TagList>
-          {t($ => $.generic.updatedAt, { time: formatRelativeTime(activityRow.activity.updatedAt, now, t) })}
-        </CardDescription>
+    <ActivityCardBase
+      activity={activityRow.activity}
+      linkedItem={linkedItem}
+      titleRef={titleRef}
+      action={
         <CardAction>
           <Button variant="secondary" onClick={() => NiceModal.show(EditActivityModal, { activity: activityRow.activity })}><Pencil className="text-primary" /></Button>
         </CardAction>
-      </CardHeader>
-      <CardFooter className="flex flex-row gap-2 items-stretch">
-        {activityRow.activity.archived ? (
+      }
+      description={t($ => $.generic.updatedAt, { time: formatRelativeTime(activityRow.activity.updatedAt, now, t) })}
+      footer={activityRow.activity.archived ? (
+        <CardFooter>
           <p>
             <span className="italic">{t($ => $.activity.detailsView.archivedNotice)}</span> (<a href="#" className="underline text-primary" onClick={handleUnarchiveActivity}>{t($ => $.generic.unarchive)}</a>)
           </p>
-        ) : (<>
-          <Button variant="default" className={cn(
-            "flex-1 flex h-14 [&_svg]:size-6!",
-            activityState == "not_running" ? "text-green-800 bg-green-200" : "text-black bg-gray-200"
-          )} disabled={activityState === "running"} onClick={async () => {
-            await startActivity(activityRow.activity.id, now)
-            showToast(t($ => $.activity.toast.started))
-          }}>
-            <StepForward />
-          </Button>
-          <Button variant="secondary" className={cn(
-            "flex-1 flex h-14 [&_svg]:size-6!",
-            activityState == "running" ? "text-orange-800 bg-orange-200" : "text-black bg-gray-200"
-          )} disabled={activityState !== "running"} onClick={async () => {
-            await stopActivity(activityRow.activity.id, now)
-            showToast(t($ => $.activity.toast.stopped))
-          }}>
-            <Pause />
-          </Button>
-        </>)}
-      </CardFooter>
-    </Card>
+        </CardFooter>
+      ) : (
+        <ActivityControls activity={activityRow.activity} activityState={activityState} />
+      )}
+    />
   )
 }
 
-function LinkedItem({ activityRow, linkedItem }: { activityRow: ActivityWithSessions, linkedItem: WorkItem }) {
-  const items = useWorkItems()
+function LinkedItem({ linkedItem }: { linkedItem: WorkItem }) {
   const { t } = useTranslation()
   const { showToast } = useToast()
   const { updateWorkItem } = useWorkItemActions()
+
+  const ancestorsData = useLiveQuery(() => {
+    return getFirstAncestors(linkedItem, 2)
+  }, [linkedItem])
 
   async function handleMarkAsDone() {
     await updateWorkItem(linkedItem.id, { status: "done" })
@@ -201,27 +182,10 @@ function LinkedItem({ activityRow, linkedItem }: { activityRow: ActivityWithSess
 
   return (<>
     <h2 className="text-base font-semibold -mb-2.5">{t($ => $.activity.detailsView.relatedItemLabel)}</h2>
-    <Card key={linkedItem.id}>
-      <Link to="/projects/$projectId" params={{ projectId: linkedItem.id }} key={linkedItem.id} className="no-underline">
-        <CardHeader>
-          <CardDescription>{getPath(items, activityRow.activity.workItemId)}</CardDescription>
-          <CardTitle>{linkedItem?.title}</CardTitle>
-          <TagList>
-            {linkedItem.status && (
-              <StatusTag
-                status={statusTranslation(linkedItem.status, t)}
-                textColor={statusTextColor(linkedItem.status)}
-                backgroundColor={statusBackgroundColor(linkedItem.status)}
-              />
-            )}
-            {linkedItem.tags?.map((tag) => (
-              <Hashtag tag={tag} key={tag} />
-            ))}
-          </TagList>
-        </CardHeader>
-      </Link>
-      <CardContent>{linkedItem.description}</CardContent>
-      {linkedItem.status == "in_progress" && (
+    <WorkItemCardBase
+      workItem={linkedItem}
+      ancestorsData={ancestorsData}
+      footer={linkedItem.status == "in_progress" && (
         <CardFooter className="flex flex-row gap-2 items-stretch h-20">
           <Button variant="default" className="flex-1 flex h-full [&_svg]:size-6!" onClick={handleMarkAsDone}>
             <CircleCheckBig />
@@ -229,7 +193,8 @@ function LinkedItem({ activityRow, linkedItem }: { activityRow: ActivityWithSess
           </Button>
         </CardFooter>
       )}
-    </Card>
+      link
+    />
   </>)
 }
 
