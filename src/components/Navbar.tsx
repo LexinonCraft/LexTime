@@ -4,7 +4,7 @@ import { ChartArea, ClipboardList, House, type LucideIcon, Search } from "lucide
 type Entry = {
     icon: LucideIcon,
     name: string,
-    route: "/" | "/worktree" | "/statistics" | "/settings" | "/lists" | "/search"
+    route: "/" | "/statistics" | "/settings" | "/lists" | "/search"
 }
 
 const entries: Entry[] = [

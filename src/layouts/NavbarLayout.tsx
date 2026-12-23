@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 
 export default function NavbarLayout({ children }: { children: React.ReactNode }) {
   const location = useLocation()
-  const hideNavbar = location.pathname.match(/^\/(projects\/create|settings)(\/.*)?$/) !== null
+  const hideNavbar = location.pathname.match(/^\/(settings)(\/.*)?$/) !== null
 
   return <div className="h-full">
     <div className={cn(hideNavbar ? "pb-4" : "pb-20", "h-full")}>
