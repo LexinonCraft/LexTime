@@ -33,7 +33,7 @@ function RouteComponent() {
   return <TitleBarLayout titleBarContent={<TitleBarContent />}>
     <div className="p-3 flex flex-col gap-3">
       {rootWorkItems.map((item) =>
-        <Link to="/projects/$projectId" params={{ projectId: item.id }} key={item.id} className="no-underline">
+        <Link to="/items/$itemId" params={{ itemId: item.id }} key={item.id} className="no-underline">
           <Card key={item.id}>
             <CardHeader>
               <CardDescription>{getPath(workItems, item.id)}</CardDescription>

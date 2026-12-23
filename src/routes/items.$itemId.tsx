@@ -31,19 +31,19 @@ import { CreateWorkItemModal, DeleteActivityConfirmationModal, DeleteWorkItemCon
 import { getFirstAncestors } from "@/lib/workItems"
 import type { Activity, WorkItem } from "@/types/domain"
 
-export const Route = createFileRoute("/projects/$projectId")({
+export const Route = createFileRoute("/items/$itemId")({
   component: RouteComponent,
-  remountDeps: ({ params }) => ({ projectId: params.projectId }),
+  remountDeps: ({ params }) => ({ itemId: params.itemId }),
   validateSearch: (search: { tab?: string } & SearchSchemaInput) => ({ tab: search?.tab })
 })
 
 function RouteComponent() {
-  const { projectId } = Route.useParams()
+  const { itemId } = Route.useParams()
   const { tab } = Route.useSearch()
-  const { loading, item: workItem } = useWorkItem(projectId)
+  const { loading, item: workItem } = useWorkItem(itemId)
   const [titleVisible, titleMounted, titleRef] = useOnScreen()
 
-  const back = useBack("/projects")
+  const back = useBack("/") // TODO
   const navigate = Route.useNavigate()
 
   const { t } = useTranslation()

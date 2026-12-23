@@ -19,8 +19,8 @@ export function WorkItemCardBase({ workItem, titleRef, action, fullDescription, 
     if (!link) return null
     return (
       <Link
-        to="/projects/$projectId"
-        params={{ projectId: workItem.id }}
+        to="/items/$itemId"
+        params={{ itemId: workItem.id }}
         className="absolute inset-0 z-0"
       />
     )
@@ -35,7 +35,7 @@ export function WorkItemCardBase({ workItem, titleRef, action, fullDescription, 
             {ancestorsData.truncated && <span>... / </span>}
             {ancestorsData.ancestors.toReversed().map((ancestor) => (
               <span key={ancestor.id}>
-                {link ? ancestor.title : <Link to="/projects/$projectId" params={{ projectId: ancestor.id }} className="underline">{ancestor.title}</Link>}
+                {link ? ancestor.title : <Link to="/items/$itemId" params={{ itemId: ancestor.id }} className="underline">{ancestor.title}</Link>}
                 {" / "}
               </span>
             ))}
