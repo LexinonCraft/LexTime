@@ -8,8 +8,7 @@ export default function TitleBarLayout({ children, titleBarContent, hide, hideab
     
   return <div className="flex flex-col h-full">
     <div className={cn(
-      hideable ? "fixed" : "fixed z-10",
-      "top-0 left-0 right-0 transition-all duration-300 ease-in-out",
+      "fixed z-50 top-0 left-0 right-0 transition-all duration-300 ease-in-out",
       hideable ? (hide ? "-translate-y-full opacity-0 pointer-events-none" : "translate-y-0 opacity-100") : "",
     )}>
       <TitleBar showBorder={modal ? localScrollPosition > 0 : globalScrollPosition > 0}>{titleBarContent}</TitleBar>

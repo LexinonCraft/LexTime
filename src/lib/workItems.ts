@@ -182,7 +182,9 @@ export function statusTextColor(status: WorkItemStatus): string {
 
 export const workItemStatuses: WorkItemStatus[] = ["todo", "in_progress", "done"]
 
-export async function getFirstAncestors(item: WorkItem, n: number): Promise<{ ancestors: WorkItem[], truncated: boolean }> {
+export type AncestorsData = { ancestors: WorkItem[], truncated: boolean }
+
+export async function getFirstAncestors(item: WorkItem, n: number): Promise<AncestorsData> {
   if (n > 0) {
     if (item.parentId !== null) {
       const parent = await getWorkItemById(item.parentId)
