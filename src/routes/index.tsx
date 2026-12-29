@@ -16,6 +16,7 @@ import { ActivityCardBase, ActivityCardElapsedTime, ActivityControls } from '@/c
 import { WorkItemCardBase } from '@/components/widgets/workItem'
 import { useActivity } from '@/hooks/useActivities'
 import useActivityStatus from '@/hooks/useActivityStatus'
+import useGreeting from '@/hooks/useGreeting'
 import useOnScreen from '@/hooks/useOnScreen'
 import { useWorkItem, useWorkItemActions } from '@/hooks/useWorkItems'
 import TitleBarLayout from '@/layouts/TitleBarLayout'
@@ -62,28 +63,9 @@ function RouteComponent() {
     fetchRecentWorkItems()
   }, [])
 
-  const [greetingId] = useState(() => Math.floor(Math.random() * 6))
   const [titleOnScreen, titleOnScreenReady, titleRef] = useOnScreen()
+  const greeting = useGreeting()
   const { t } = useTranslation()
-
-  // TODO: Move greetings to a separate module and possibly add more dynamic greetings based on time of day
-  function getGreeting(): string {
-    switch (greetingId) {
-    case 0:
-    default:
-      return "Welcome back 🫡"
-    case 1:
-      return "Hello again 👋"
-    case 2:
-      return "Good to see you 🤗"
-    case 3:
-      return "Hey there 😎"
-    case 4:
-      return "What will you do today? 🧐"
-    case 5:
-      return "Let's make today productive! 💪"
-    }
-  }
 
   if (runningActivities === null || recentActivities === null || recentWorkItems === null) return <LoadingPage />
 
@@ -97,7 +79,7 @@ function RouteComponent() {
     } hideable hide={titleOnScreen || !titleOnScreenReady}>
       <div className="p-3 h-full">
         <div className="mb-5 flex items-center justify-between gap-3">
-          <h1 className="text-3xl font-bold" ref={titleRef as React.Ref<HTMLHeadingElement>}>{getGreeting()}</h1>
+          <h1 className="text-3xl font-bold" ref={titleRef as React.Ref<HTMLHeadingElement>}>{greeting}</h1>
           <Button variant="ghost" aria-label="Settings" className="[&_svg]:!size-6 text-primary">
             <Link to="/settings">
               <Settings />
@@ -106,7 +88,7 @@ function RouteComponent() {
         </div>
         {runningActivities && runningActivities.length > 0 && (
           <>
-            <h2 className="my-3 text-2xl font-bold">Running activities</h2>
+            <h2 className="my-3 text-2xl font-bold">{t($ => $.home.runningActivities)}</h2>
             <div className="space-y-3">
               {runningActivities?.map((activityId) => (
                 <ActivityCard
@@ -119,7 +101,7 @@ function RouteComponent() {
         )}
         {recentActivities && recentActivities.length > 0 && (
           <>
-            <h2 className="my-3 text-2xl font-bold">Recent activities</h2>
+            <h2 className="my-3 text-2xl font-bold">{t($ => $.home.recentActivities)}</h2>
             <div className="space-y-3">
               {recentActivities?.map((activityId) => (
                 <ActivityCard
@@ -132,7 +114,7 @@ function RouteComponent() {
         )}
         {recentWorkItems && recentWorkItems.length > 0 && (
           <>
-            <h2 className="my-3 text-2xl font-bold">Recent work items</h2>
+            <h2 className="my-3 text-2xl font-bold">{t($ => $.home.recentWorkItems)}</h2>
             <div className="space-y-3">
               {recentWorkItems?.map((workItemId) => (
                 <WorkItemCard
@@ -150,13 +132,13 @@ function RouteComponent() {
                 <EmptyMedia variant="icon">
                   <X />
                 </EmptyMedia>
-                <EmptyTitle>Nothing here</EmptyTitle>
-                <EmptyDescription>You don't have any activities or work items yet.</EmptyDescription>
+                <EmptyTitle>{t($ => $.home.emptyTitle)}</EmptyTitle>
+                <EmptyDescription>{t($ => $.home.emptyDescription)}</EmptyDescription>
               </EmptyHeader>
               <EmptyContent>
                 <Button variant="default" className="flex items-center w-full h-12" onClick={() => NiceModal.show(CreateWorkItemModal)}>
                   <Plus className="text-white" />
-                  <span>Create a work item</span>
+                  <span>{t($ => $.home.createFirstWorkItem)}</span>
                 </Button>
               </EmptyContent>
             </Empty>

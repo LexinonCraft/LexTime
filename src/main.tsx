@@ -10,6 +10,7 @@ import { LanguageObserver } from '@/components/LanguageObserver'
 import { ToastProvider } from '@/components/ui/toast'
 import { ensureDbInitialized } from '@/lib/bootstrap'
 
+import GreetingProvider from './components/GreetingProvider'
 import { routeTree } from './routeTree.gen'
 
 // Set up a Router instance
@@ -35,11 +36,13 @@ ensureDbInitialized()
   .finally(() => {
     createRoot(document.getElementById('root')!).render(
       <StrictMode>
-        <ToastProvider>
-          <NiceModal.Provider>
-            <RouterProvider router={router} />
-          </NiceModal.Provider>
-        </ToastProvider>
+        <GreetingProvider>
+          <ToastProvider>
+            <NiceModal.Provider>
+              <RouterProvider router={router} />
+            </NiceModal.Provider>
+          </ToastProvider>
+        </GreetingProvider>
         <LanguageObserver />
       </StrictMode>,
     )
