@@ -70,7 +70,8 @@
     "tracked": "{{time}} aufgezeichnet",
     "unarchive": "Wiederherstellen",
     "undo": "Rückgängig",
-    "updatedAt": "aktualisiert {{time}}"
+    "updatedAt": "aktualisiert {{time}}",
+    "view": ""
   },
   "greetings": {
     "good_to_see_you": "Schön dich zu sehen 🤗",
@@ -92,9 +93,14 @@
     "createFirstWorkItem": "Work-Item erstellen",
     "emptyDescription": "Du hast noch keine Aktivitäten oder Work-Items.",
     "emptyTitle": "Nichts hier",
+    "newSubItem": "",
     "recentActivities": "Letzte Aktivitäten",
     "recentWorkItems": "Letzte Work-Items",
-    "runningActivities": "Laufende Aktivitäten"
+    "runningActivities": "Laufende Aktivitäten",
+    "startNewActivity": "",
+    "toast": {
+      "activityStarted": ""
+    }
   },
   "workItem": {
     "card": {

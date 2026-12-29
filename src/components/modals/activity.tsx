@@ -76,7 +76,7 @@ export function EditActivityModal({ activity }: { activity: Activity }) {
   )
 }
 
-export function DeleteActivityConfirmationModal({ activityId }: { activityId: string }) {
+export function DeleteActivityConfirmationModal({ activityId, onDeleted }: { activityId: string, onDeleted?: (activityId: string) => void }) {
   const { showToast } = useToast()
   const modal = useModal()
   const { visible, close } = simpleModalHandler(modal)
@@ -88,6 +88,7 @@ export function DeleteActivityConfirmationModal({ activityId }: { activityId: st
     await deleteActivity(activityId)
     await close()
     showToast(t($ => $.activity.toast.deleted))
+    onDeleted?.(activityId)
   }
 
   return (

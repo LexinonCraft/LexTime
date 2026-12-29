@@ -72,7 +72,8 @@ export default interface Resources {
       "tracked": "tracked {{time}}",
       "unarchive": "Un-archive",
       "undo": "Undo",
-      "updatedAt": "updated {{time}}"
+      "updatedAt": "updated {{time}}",
+      "view": "View"
     },
     "greetings": {
       "good_to_see_you": "Good to see you 🤗",
@@ -94,9 +95,14 @@ export default interface Resources {
       "createFirstWorkItem": "Create work item",
       "emptyDescription": "You don't have any activities or work items yet.",
       "emptyTitle": "Nothing here",
+      "newSubItem": "New sub item",
       "recentActivities": "Recent activities",
       "recentWorkItems": "Recent work items",
-      "runningActivities": "Running activities"
+      "runningActivities": "Running activities",
+      "startNewActivity": "Start new activity",
+      "toast": {
+        "activityStarted": "Activity started"
+      }
     },
     "workItem": {
       "card": {

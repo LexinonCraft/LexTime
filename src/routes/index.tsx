@@ -2,7 +2,7 @@ import { useEffect,useMemo,useState } from 'react'
 import NiceModal from '@ebay/nice-modal-react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { CircleCheckBig, Ellipsis, Plus, Settings, Trash2, X } from 'lucide-react'
+import { CircleCheckBig, Ellipsis, FilePlus, Pencil, Plus, Settings, StepForward, Trash2, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import DefaultTitleBarContent from '@/components/DefaultTitleBarContent'
@@ -14,16 +14,17 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTi
 import { useToast } from '@/components/ui/toast'
 import { ActivityCardBase, ActivityCardElapsedTime, ActivityControls } from '@/components/widgets/activity'
 import { WorkItemCardBase } from '@/components/widgets/workItem'
-import { useActivity } from '@/hooks/useActivities'
+import { useActivity, useActivityActions } from '@/hooks/useActivities'
 import useActivityStatus from '@/hooks/useActivityStatus'
 import useGreeting from '@/hooks/useGreeting'
 import useOnScreen from '@/hooks/useOnScreen'
 import { useWorkItem, useWorkItemActions } from '@/hooks/useWorkItems'
 import TitleBarLayout from '@/layouts/TitleBarLayout'
 import { db } from '@/lib/db'
-import { CreateWorkItemModal, DeleteActivityConfirmationModal } from '@/lib/modals'
+import { CreateWorkItemModal, DeleteActivityConfirmationModal, DeleteWorkItemConfirmationModal, EditWorkItemModal } from '@/lib/modals'
 import { cn } from '@/lib/utils'
 import { type AncestorsData,getFirstAncestors } from '@/lib/workItems'
+import { router } from '@/main'
 
 export const Route = createFileRoute('/')({
   component: RouteComponent,
@@ -94,6 +95,7 @@ function RouteComponent() {
                 <ActivityCard
                   key={activityId}
                   activityId={activityId}
+                  onDeleted={(activityId) => setRunningActivities(prev => prev ? prev.filter(id => id !== activityId) : [])}
                 />
               ))}
             </div>
@@ -107,6 +109,7 @@ function RouteComponent() {
                 <ActivityCard
                   key={activityId}
                   activityId={activityId}
+                  onDeleted={(activityId) => setRawRecentActivities(prev => prev ? prev.filter(id => id !== activityId) : [])}
                 />
               ))}
             </div>
@@ -120,6 +123,8 @@ function RouteComponent() {
                 <WorkItemCard
                   key={workItemId}
                   workItemId={workItemId}
+                  onStartedActivity={(activityId) => setRunningActivities(prev => prev ? [...prev, activityId] : [activityId])}
+                  onDeleted={(workItemId) => setRecentWorkItems(prev => prev ? prev.filter(id => id !== workItemId) : [])}
                 />
               ))}
             </div>
@@ -149,11 +154,15 @@ function RouteComponent() {
   )
 }
 
-function ActivityCard({ activityId }: { activityId: string }) {
+function ActivityCard({ activityId, onDeleted }: { activityId: string, onDeleted: (activityId: string) => void }) {
   const { activityWithSessions, loading: activityLoading } = useActivity(activityId)
   const workItem = useWorkItem(activityWithSessions?.activity.workItemId)
   const activityState = useActivityStatus(activityId)
   const { t } = useTranslation()
+
+  function handleDeleted() {
+    onDeleted(activityId)
+  }
 
   if (activityLoading || !activityWithSessions) return null
 
@@ -168,7 +177,7 @@ function ActivityCard({ activityId }: { activityId: string }) {
               <Button variant="ghost"><Ellipsis className="text-primary" /></Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent>
-              <DropdownMenuItem variant="destructive" onClick={() => { NiceModal.show(DeleteActivityConfirmationModal, { activityId }) }}>
+              <DropdownMenuItem variant="destructive" onClick={() => { NiceModal.show(DeleteActivityConfirmationModal, { activityId, onDeleted: handleDeleted }) }}>
                 <Trash2 />
                 {t($ => $.generic.delete)}
               </DropdownMenuItem>
@@ -185,7 +194,7 @@ function ActivityCard({ activityId }: { activityId: string }) {
   )
 }
 
-function WorkItemCard({ workItemId }: { workItemId: string }) {
+function WorkItemCard({ workItemId, onStartedActivity, onDeleted }: { workItemId: string, onStartedActivity: (activityId: string) => void, onDeleted: (workItemId: string) => void }) {
   const { item, loading } = useWorkItem(workItemId)
   const { updateWorkItem } = useWorkItemActions()
   const ancestorsData = useLiveQuery(() => {
@@ -194,6 +203,7 @@ function WorkItemCard({ workItemId }: { workItemId: string }) {
   }, [item])
   const { showToast } = useToast()
   const { t } = useTranslation()
+  const { createActivity } = useActivityActions()
 
   if (!item || loading) return null
 
@@ -203,6 +213,14 @@ function WorkItemCard({ workItemId }: { workItemId: string }) {
       await updateWorkItem(workItemId, { status: "in_progress" })
       showToast(t($ => $.workItem.toast.updated))
     }, })
+  }
+
+  async function handleStartNewActivity() {
+    const activity = await createActivity({ workItemId, startNow: true })
+    showToast(t($ => $.home.toast.activityStarted), { buttonLabel: t($ => $.generic.view), onButtonClick: async () => {
+      await router.navigate({ to: "/activities/$activityId", params: { activityId: activity.id }})
+    } })
+    onStartedActivity(activity.id)
   }
 
   function shouldShowCardFooter() {
@@ -225,13 +243,25 @@ function WorkItemCard({ workItemId }: { workItemId: string }) {
           }}>
             <CircleCheckBig />
           </Button>
-          <Button variant="outline" className={cn(
-            "flex-1 flex h-14 [&_svg]:size-6!"
-          )} onClick={async () => {
-            window.alert("Not implemented yet")
-          }}>
-            <Plus />
-          </Button>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" className={cn(
+                "flex-1 flex h-14 [&_svg]:size-6!"
+              )}>
+                <FilePlus />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem onSelect={handleStartNewActivity}>
+                <StepForward />
+                {t($ => $.home.startNewActivity)}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => NiceModal.show(CreateWorkItemModal, { parentId: workItemId, showAfterSave: true })}>
+                <Plus />
+                {t($ => $.home.newSubItem)}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </CardFooter>
       )
     default:
@@ -243,6 +273,27 @@ function WorkItemCard({ workItemId }: { workItemId: string }) {
     <WorkItemCardBase
       workItem={item}
       ancestorsData={ancestorsData}
+      action={
+        <CardAction className="z-10">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost">
+                <Ellipsis className="text-primary" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem onClick={() => NiceModal.show(EditWorkItemModal, { workItem: item })}>
+                <Pencil />
+                {t($ => $.generic.edit)}
+              </DropdownMenuItem>
+              <DropdownMenuItem variant="destructive" onClick={() => NiceModal.show(DeleteWorkItemConfirmationModal, { workItemId: workItemId, handleGoBack: () => {}, onDeleted })}>
+                <Trash2 />
+                {t($ => $.generic.delete)}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </CardAction>
+      }
       footer={
         shouldShowCardFooter() ? cardFooterContent() : null
       }

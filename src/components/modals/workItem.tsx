@@ -16,9 +16,10 @@ import { useWorkItemActions } from "@/hooks/useWorkItems"
 import TitleBarLayout from "@/layouts/TitleBarLayout"
 import { workItemStatuses } from "@/lib/workItems"
 import { statusTranslation } from "@/lib/workItems"
+import { router } from "@/main"
 import type { WorkItem, WorkItemStatus } from "@/types/domain"
 
-function EditWorkItemModalInternal({ ...props }: { action: "create", parentId?: string } | { action: "edit", workItem: WorkItem }) {
+function EditWorkItemModalInternal({ ...props }: { action: "create", parentId?: string, showAfterSave?: boolean } | { action: "edit", workItem: WorkItem }) {
   const { t } = useTranslation()
   const { createWorkItem, updateWorkItem } = useWorkItemActions()
   const { showToast } = useToast()
@@ -52,15 +53,15 @@ function EditWorkItemModalInternal({ ...props }: { action: "create", parentId?: 
   const modal = useModal()
   const { visible, close } = simpleModalHandler(modal)
 
-  function handleSave() {
+  async function handleSave() {
     const formData = form.getValues()
     const tagsList = formData.tags.split(",").map(tag => tag.trim())
     const status = formData.status === "none" ? null : formData.status as WorkItemStatus
 
     switch (props.action) {
     case "create": {
-      close()
-      createWorkItem({
+      await close()
+      const createdItem = await createWorkItem({
         title: formData.title,
         tags: tagsList,
         status: status,
@@ -68,11 +69,14 @@ function EditWorkItemModalInternal({ ...props }: { action: "create", parentId?: 
         parentId: props.parentId,
       })
       showToast(t($ => $.workItem.toast.created))
+      if (props.showAfterSave) {
+        await router.navigate({ to: "/items/$itemId", params: { itemId: createdItem.id }})
+      }
       break
     }
     case "edit": {
-      close()
-      updateWorkItem(props.workItem.id, {
+      await close()
+      await updateWorkItem(props.workItem.id, {
         title: formData.title,
         tags: tagsList,
         status: status,
@@ -158,15 +162,15 @@ function EditWorkItemModalInternal({ ...props }: { action: "create", parentId?: 
   )
 }
 
-export function CreateWorkItemModal({ parentId }: { parentId?: string }) {
-  return <EditWorkItemModalInternal action="create" parentId={parentId} />
+export function CreateWorkItemModal({ parentId, showAfterSave }: { parentId?: string, showAfterSave?: boolean }) {
+  return <EditWorkItemModalInternal action="create" parentId={parentId} showAfterSave={showAfterSave} />
 }
 
 export function EditWorkItemModal({ workItem }: { workItem: WorkItem }) {
   return <EditWorkItemModalInternal action="edit" workItem={workItem} />
 }
 
-export function DeleteWorkItemConfirmationModal({ workItemId, handleGoBack }: { workItemId: string, handleGoBack: () => void }) {
+export function DeleteWorkItemConfirmationModal({ workItemId, handleGoBack, onDeleted }: { workItemId: string, handleGoBack: () => void, onDeleted: (workItemId: string) => void }) {
   const { showToast } = useToast()
   const modal = useModal()
   const { visible, close } = simpleModalHandler(modal)
@@ -177,6 +181,7 @@ export function DeleteWorkItemConfirmationModal({ workItemId, handleGoBack }: { 
     await close()
     handleGoBack()
     await deleteWorkItem(workItemId)
+    onDeleted(workItemId)
     showToast(t($ => $.workItem.toast.deleted))
   }
 
