@@ -77,12 +77,14 @@ export async function ensureSeedData(): Promise<void> {
         activityId: activityId,
         startAt: now - 2_700_000,
         endAt: now - 2_100_000,
+        running: 0,
       },
       {
         id: createId(),
         activityId: activityId,
         startAt: now - 1_800_000,
         endAt: now - 1_200_000,
+        running: 0,
       },
     ])
 

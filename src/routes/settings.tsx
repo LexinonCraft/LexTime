@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useSettings, useSettingsActions } from '@/hooks/useSettings'
+import { db } from '@/lib/db'
 import { languages } from '@/lib/i18n'
 import { formatRelativeTime } from '@/lib/time'
 
@@ -33,6 +34,17 @@ function RouteComponent() {
 
   function onLanguageChange(value: string) {
     updateLanguage(value)
+  }
+
+  async function cleanupDatabase() {
+    await db.transaction("rw", "activities", "activitySessions", async () => {
+      const orphanSessions = (await db.activitySessions.toArray()).filter(async session => {
+        const activity = await db.activities.get(session.activityId)
+        return !activity
+      })
+      await Promise.all(orphanSessions.map(session => db.activitySessions.delete(session.id)))
+    })
+    window.alert("Database cleanup completed.")
   }
 
   return <div className="p-3 space-y-3">
@@ -72,6 +84,17 @@ function RouteComponent() {
             </SelectGroup>
           </SelectContent>
         </Select>
+      </CardContent>
+    </Card>
+    <Card>
+      <CardHeader>
+        <CardTitle>Database consistency</CardTitle>
+        <CardDescription>Temporary solution for cleaning up inconsistent database entries.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Button className="w-full" onClick={cleanupDatabase}>
+          Click here to clean up the database
+        </Button>
       </CardContent>
     </Card>
     <ConfirmationModal

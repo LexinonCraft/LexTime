@@ -4,10 +4,32 @@ import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui"
 
 import { cn } from "@/lib/utils"
 
+const DropdownMenuTouchContext = React.createContext<(() => void) | null>(null)
+
 function DropdownMenu({
+  open: openProp,
+  defaultOpen,
+  onOpenChange,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
-  return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen ?? false)
+  const open = openProp ?? uncontrolledOpen
+
+  function setOpen(nextOpen: boolean) {
+    if (openProp === undefined) setUncontrolledOpen(nextOpen)
+    if (nextOpen !== open) onOpenChange?.(nextOpen)
+  }
+
+  return (
+    <DropdownMenuTouchContext.Provider value={() => setOpen(!open)}>
+      <DropdownMenuPrimitive.Root
+        data-slot="dropdown-menu"
+        {...props}
+        open={open}
+        onOpenChange={setOpen}
+      />
+    </DropdownMenuTouchContext.Provider>
+  )
 }
 
 function DropdownMenuPortal({
@@ -19,12 +41,45 @@ function DropdownMenuPortal({
 }
 
 function DropdownMenuTrigger({
+  onPointerDown,
+  onPointerMove,
+  onPointerUp,
+  onPointerCancel,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {
+  const toggleTouchMenu = React.useContext(DropdownMenuTouchContext)
+  const touchStart = React.useRef<{ pointerId: number; x: number; y: number } | null>(null)
+
   return (
     <DropdownMenuPrimitive.Trigger
       data-slot="dropdown-menu-trigger"
       {...props}
+      onPointerDown={(event) => {
+        onPointerDown?.(event)
+        if (event.pointerType === "touch" && !event.defaultPrevented && !props.disabled) {
+          touchStart.current = { pointerId: event.pointerId, x: event.clientX, y: event.clientY }
+          event.preventDefault()
+        }
+      }}
+      onPointerMove={(event) => {
+        onPointerMove?.(event)
+        const start = touchStart.current
+        if (start && start.pointerId === event.pointerId &&
+            Math.hypot(event.clientX - start.x, event.clientY - start.y) > 10) {
+          touchStart.current = null
+        }
+      }}
+      onPointerUp={(event) => {
+        onPointerUp?.(event)
+        if (touchStart.current?.pointerId === event.pointerId && !event.defaultPrevented) {
+          toggleTouchMenu?.()
+        }
+        touchStart.current = null
+      }}
+      onPointerCancel={(event) => {
+        onPointerCancel?.(event)
+        touchStart.current = null
+      }}
     />
   )
 }

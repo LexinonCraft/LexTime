@@ -72,7 +72,37 @@ export default interface Resources {
       "tracked": "tracked {{time}}",
       "unarchive": "Un-archive",
       "undo": "Undo",
-      "updatedAt": "updated {{time}}"
+      "updatedAt": "updated {{time}}",
+      "view": "View"
+    },
+    "greetings": {
+      "good_to_see_you": "Good to see you 🤗",
+      "have_a_great_WEEKDAY": "Have a great {{context}}! 🌞",
+      "have_a_great_WEEKDAY_friday": "Have a great Friday! 🌞",
+      "have_a_great_WEEKDAY_monday": "Have a great Monday! 🌞",
+      "have_a_great_WEEKDAY_saturday": "Have a great Saturday! 🌞",
+      "have_a_great_WEEKDAY_sunday": "Have a great Sunday! 🌞",
+      "have_a_great_WEEKDAY_thursday": "Have a great Thursday! 🌞",
+      "have_a_great_WEEKDAY_tuesday": "Have a great Tuesday! 🌞",
+      "have_a_great_WEEKDAY_wednesday": "Have a great Wednesday! 🌞",
+      "hello_again": "Hello again 👋",
+      "hey_there": "Hey there 😎",
+      "lets_make_today_productive": "Let's make today productive! 💪",
+      "welcome_back": "Welcome back 🫡",
+      "what_will_you_do_today": "What will you do today? 🧐"
+    },
+    "home": {
+      "createFirstWorkItem": "Create work item",
+      "emptyDescription": "You don't have any activities or work items yet.",
+      "emptyTitle": "Nothing here",
+      "newSubItem": "New sub item",
+      "recentActivities": "Recent activities",
+      "recentWorkItems": "Recent work items",
+      "runningActivities": "Running activities",
+      "startNewActivity": "Start new activity",
+      "toast": {
+        "activityStarted": "Activity started"
+      }
     },
     "workItem": {
       "card": {
@@ -91,8 +121,7 @@ export default interface Resources {
         "subItemsLabel": "Sub items",
         "transitionFromTodoButton": "Start working",
         "transitionFromTodoNewState": "Set the status to \"In progress\"",
-        "transitionFromTodoStartActivity": "Start an activity",
-        "untitledActivity": "Untitled activity"
+        "transitionFromTodoStartActivity": "Start an activity"
       },
       "editor": {
         "createModalTitle": "Create work item",

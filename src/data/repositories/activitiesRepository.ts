@@ -62,6 +62,7 @@ export async function createActivity(input: CreateActivityInput): Promise<Activi
         activityId,
         startAt: now,
         endAt: null,
+        running: 1,
       })
     }
   })
@@ -95,6 +96,7 @@ export async function startActivity(activityId: string, now: number): Promise<vo
     if (justEndedSession) {
       await db.activitySessions.update(justEndedSession.id, {
         endAt: null,
+        running: 1,
       })
 
       return
@@ -109,6 +111,7 @@ export async function startActivity(activityId: string, now: number): Promise<vo
         activityId,
         startAt: now,
         endAt: null,
+        running: 1,
       })
 
       return
@@ -126,21 +129,16 @@ export async function stopActivity(activityId: string, now: number): Promise<voi
   }
 
   await db.transaction("rw", db.activities, db.activitySessions, async () => {
-    const justStartedSession = await db.activitySessions
+    await db.activitySessions
       .where("[activityId+startAt]")
       .between([activityId, now - SESSION_GAP], [activityId, now])
-      .filter((session) => session.endAt === null)
-      .last()
-
-    if (justStartedSession) {
-      await db.activitySessions.delete(justStartedSession.id)
-    }
+      .filter((session) => session.endAt === null).delete()
 
     await db.activitySessions
       .where("activityId")
       .equals(activityId)
-      .and((session) => session.endAt === null)
-      .modify({ endAt: now })
+      .and((session) => session.endAt === null || session.running === 1)
+      .modify({ endAt: now, running: 0 })
 
     await db.activities.update(activityId, {
       updatedAt: now,
@@ -152,9 +150,8 @@ export async function stopActivity(activityId: string, now: number): Promise<voi
 
 export async function isActivityRunning(activityId: string): Promise<boolean> {
   const count = await db.activitySessions
-    .where("activityId")
-    .equals(activityId)
-    .and((session) => session.endAt === null)
+    .where("[activityId+running]")
+    .equals([activityId, 1])
     .count()
   return count > 0
 }
@@ -168,7 +165,6 @@ export async function addActivitySession(
     return
   }
 
-  validateSessionTimes(session.startAt, session.endAt)
   const now = Date.now()
 
   await db.transaction("rw", db.activities, db.activitySessions, async () => {
@@ -176,6 +172,7 @@ export async function addActivitySession(
       id: createId(),
       activityId,
       ...session,
+      running: session.endAt === null ? 1 : 0,
     })
     await db.activities.update(activityId, {
       ...(session.endAt === null ? { state: "running" as const } : {}),
@@ -197,11 +194,10 @@ export async function updateActivitySession(
     return
   }
 
-  validateSessionTimes(changes.startAt, changes.endAt)
   const now = Date.now()
 
   await db.transaction("rw", db.activities, db.activitySessions, async () => {
-    await db.activitySessions.update(sessionId, changes)
+    await db.activitySessions.update(sessionId, { ...changes, running: changes.endAt === null ? 1 : 0 })
     await db.activities.update(activityId, {
       updatedAt: now,
     })
@@ -359,10 +355,4 @@ function normalizeTags(tags: string[]): string[] {
     .map((tag) => tag.toLowerCase())
 
   return [...new Set(cleaned)]
-}
-
-function validateSessionTimes(startAt: number, endAt: number | null): void {
-  if (!Number.isFinite(startAt) || (endAt !== null && (!Number.isFinite(endAt) || endAt < startAt))) {
-    throw new Error("Session end time must be after its start time.")
-  }
 }

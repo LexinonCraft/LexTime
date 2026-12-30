@@ -27,6 +27,7 @@ export interface ActivitySession {
   activityId: string
   startAt: number
   endAt: number | null
+  running: number // 1 for running, 0 for stopped (we use number instead of boolean so we can create an index)
 }
 
 export interface AppSettings {

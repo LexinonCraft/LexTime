@@ -70,7 +70,37 @@
     "tracked": "{{time}} aufgezeichnet",
     "unarchive": "Wiederherstellen",
     "undo": "Rückgängig",
-    "updatedAt": "aktualisiert {{time}}"
+    "updatedAt": "aktualisiert {{time}}",
+    "view": ""
+  },
+  "greetings": {
+    "good_to_see_you": "Schön dich zu sehen 🤗",
+    "have_a_great_WEEKDAY": "Hab einen großartigen {{context}}! 🌞",
+    "have_a_great_WEEKDAY_friday": "Hab einen großartigen Freitag! 🌞",
+    "have_a_great_WEEKDAY_monday": "Hab einen großartigen Montag! 🌞",
+    "have_a_great_WEEKDAY_saturday": "Hab einen großartigen Samstag! 🌞",
+    "have_a_great_WEEKDAY_sunday": "Hab einen großartigen Sonntag! 🌞",
+    "have_a_great_WEEKDAY_thursday": "Hab einen großartigen Donnerstag! 🌞",
+    "have_a_great_WEEKDAY_tuesday": "Hab einen großartigen Dienstag! 🌞",
+    "have_a_great_WEEKDAY_wednesday": "Hab einen großartigen Mittwoch! 🌞",
+    "hello_again": "Hallo nochmal 👋",
+    "hey_there": "Hallöchen 😎",
+    "lets_make_today_productive": "Lass uns heute produktiv sein! 💪",
+    "welcome_back": "Willkommen zurück 🫡",
+    "what_will_you_do_today": "Was wirst du heute tun? 🧐"
+  },
+  "home": {
+    "createFirstWorkItem": "Work-Item erstellen",
+    "emptyDescription": "Du hast noch keine Aktivitäten oder Work-Items.",
+    "emptyTitle": "Nichts hier",
+    "newSubItem": "",
+    "recentActivities": "Letzte Aktivitäten",
+    "recentWorkItems": "Letzte Work-Items",
+    "runningActivities": "Laufende Aktivitäten",
+    "startNewActivity": "",
+    "toast": {
+      "activityStarted": ""
+    }
   },
   "workItem": {
     "card": {
@@ -89,8 +119,7 @@
       "subItemsLabel": "Unter-Items",
       "transitionFromTodoButton": "Mit der Arbeit beginnen",
       "transitionFromTodoNewState": "Den Status auf \"In Bearbeitung\" setzen",
-      "transitionFromTodoStartActivity": "Eine Aktivität starten",
-      "untitledActivity": "Unbenannte Aktivität"
+      "transitionFromTodoStartActivity": "Eine Aktivität starten"
     },
     "editor": {
       "createModalTitle": "Work-Item erstellen",
