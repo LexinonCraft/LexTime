@@ -15,7 +15,7 @@ class LexTimeDB extends Dexie {
     this.version(1).stores({
       workItems: "id, parentId, status, updatedAt, createdAt, archived",
       activities: "id, workItemId, title, updatedAt, createdAt, archived",
-      activitySessions: "id, activityId, startAt, endAt, [activityId+startAt], [activityId+endAt]",
+      activitySessions: "id, activityId, startAt, endAt, running, [activityId+startAt], [activityId+endAt], [activityId+running]",
       settings: "id, updatedAt",
       seedState: "id, initializedAt",
     })

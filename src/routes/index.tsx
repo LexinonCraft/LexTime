@@ -34,8 +34,7 @@ function RouteComponent() {
   const [runningActivities, setRunningActivities] = useState<string[] | null>(null) 
   useEffect(() => {
     async function fetchRunningActivities() {
-      // TODO: Add field and index for faster querying of running activities
-      const activities = (await db.activitySessions.filter(session => session.endAt === null).toArray()).map(session => session.activityId)
+      const activities = (await db.activitySessions.where("running").equals(1).toArray()).map(session => session.activityId)
       setRunningActivities([...new Set(activities)])
     }
     fetchRunningActivities()
