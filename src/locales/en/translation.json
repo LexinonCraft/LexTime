@@ -102,6 +102,23 @@
       "activityStarted": "Activity started"
     }
   },
+  "search": {
+    "title": "Search",
+    "query": "Search text",
+    "placeholder": "Search titles and descriptions",
+    "tag": "Tag",
+    "allTags": "All tags",
+    "activeOn": "Active on",
+    "activeOnHint": "Work items match when one of their activities was active on this day.",
+    "sort": "Sort by",
+    "relevance": "Relevance",
+    "lastUpdated": "Last updated",
+    "results": "Results",
+    "noResults": "No matching work items or activities.",
+    "workItem": "Work item",
+    "activity": "Activity",
+    "untitledActivity": "Untitled activity"
+  },
   "workItem": {
     "card": {
       "markAsDone": "Mark as done"

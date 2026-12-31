@@ -102,6 +102,23 @@
       "activityStarted": ""
     }
   },
+  "search": {
+    "title": "Suche",
+    "query": "Suchtext",
+    "placeholder": "Titel und Beschreibungen durchsuchen",
+    "tag": "Tag",
+    "allTags": "Alle Tags",
+    "activeOn": "Aktiv am",
+    "activeOnHint": "Work-Items werden angezeigt, wenn eine ihrer Aktivitäten an diesem Tag aktiv war.",
+    "sort": "Sortieren nach",
+    "relevance": "Relevanz",
+    "lastUpdated": "Zuletzt aktualisiert",
+    "results": "Ergebnisse",
+    "noResults": "Keine passenden Work-Items oder Aktivitäten.",
+    "workItem": "Work-Item",
+    "activity": "Aktivität",
+    "untitledActivity": "Unbenannte Aktivität"
+  },
   "workItem": {
     "card": {
       "markAsDone": "Als erledigt markieren"
