@@ -104,6 +104,23 @@ export default interface Resources {
         "activityStarted": "Activity started"
       }
     },
+    "search": {
+      "activeOn": "Active on",
+      "activeOnHint": "Work items match when one of their activities was active on this day.",
+      "activity": "Activity",
+      "allTags": "All tags",
+      "lastUpdated": "Last updated",
+      "noResults": "No matching work items or activities.",
+      "placeholder": "Search titles and descriptions",
+      "query": "Search text",
+      "relevance": "Relevance",
+      "results": "Results",
+      "sort": "Sort by",
+      "tag": "Tag",
+      "title": "Search",
+      "untitledActivity": "Untitled activity",
+      "workItem": "Work item"
+    },
     "workItem": {
       "card": {
         "markAsDone": "Mark as done"
